@@ -20,12 +20,15 @@ describe('MockPeopleDataSource', () => {
     expect(people.filter((person) => person.employmentStatus === 'active').length).toBeGreaterThanOrEqual(5);
   });
 
-  it('rejects employee IDs and emails that differ only by case', async () => {
+  it('checks employee IDs and emails independently without conflating stable IDs', async () => {
     const source = TestBed.inject(MockPeopleDataSource);
-    const result = await firstValueFrom(
-      source.isIdentityAvailable('emp-1', 'NEW@example.com'),
-    );
-    expect(result).toBe(false);
+
+    expect(await firstValueFrom(source.isIdentityAvailable('EMP-001', 'new@example.com')))
+      .toBe(false);
+    expect(await firstValueFrom(source.isIdentityAvailable('EMP-006', 'AHMED.HASSAN@EXAMPLE.COM')))
+      .toBe(false);
+    expect(await firstValueFrom(source.isIdentityAvailable('emp-1', 'new@example.com')))
+      .toBe(true);
   });
 
   it('checks employee identity case-insensitively and excludes the supplied person', async () => {

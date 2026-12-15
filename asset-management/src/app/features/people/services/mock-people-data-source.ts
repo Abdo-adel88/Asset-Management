@@ -118,11 +118,8 @@ export class MockPeopleDataSource implements PeopleDataSource {
 
     return !this.people.some((person) =>
       person.id !== excludedId &&
-      (
-        person.id.trim().toLowerCase() === normalizedEmployeeId ||
-        person.employeeId.trim().toLowerCase() === normalizedEmployeeId ||
-        person.email.trim().toLowerCase() === normalizedEmail
-      ),
+      (person.employeeId.trim().toLowerCase() === normalizedEmployeeId ||
+        person.email.trim().toLowerCase() === normalizedEmail),
     );
   }
 
@@ -131,10 +128,7 @@ export class MockPeopleDataSource implements PeopleDataSource {
     const normalizedEmail = email.trim().toLowerCase();
     const employeeIdExists = this.people.some((person) =>
       person.id !== excludedId &&
-      (
-        person.id.trim().toLowerCase() === normalizedEmployeeId ||
-        person.employeeId.trim().toLowerCase() === normalizedEmployeeId
-      ),
+      person.employeeId.trim().toLowerCase() === normalizedEmployeeId,
     );
     if (employeeIdExists) return 'Employee ID already exists';
 
