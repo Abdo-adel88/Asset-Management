@@ -30,6 +30,7 @@
         "utilizationTitle": "Asset Utilization",
         "utilizationDescription": "Assigned assets divided by total assets.",
         "distributionTitle": "Asset Distribution",
+        "statusDistribution": "Status Distribution",
         "locations": "By Location",
         "categories": "By Category",
         "departments": "By Department",

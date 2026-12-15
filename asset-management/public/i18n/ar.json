@@ -30,6 +30,7 @@
         "utilizationTitle": "معدل استخدام الأصول",
         "utilizationDescription": "الأصول المخصصة مقسومة على إجمالي الأصول.",
         "distributionTitle": "توزيع الأصول",
+        "statusDistribution": "توزيع الحالات",
         "locations": "حسب الموقع",
         "categories": "حسب الفئة",
         "departments": "حسب القسم",

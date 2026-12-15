@@ -119,6 +119,11 @@
   margin: 0 var(--page-gutter);
 }
 
+.dashboard-side-panels {
+  display: grid;
+  gap: var(--space-4);
+}
+
 .dashboard-panel,
 .distributions {
   border: 1px solid var(--border);
@@ -229,33 +234,119 @@
   padding-bottom: 16px;
 }
 
-.utilization-value {
+.utilization-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px;
+}
+
+.utilization-donut {
+  width: 128px;
+  height: 128px;
+  flex: 0 0 128px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.utilization-donut::before {
+  content: '';
+  grid-area: 1 / 1;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.utilization-donut > div {
+  grid-area: 1 / 1;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.utilization-donut strong {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.utilization-donut small {
+  margin-top: 5px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.utilization-meta {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.utilization-meta span {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 20px 16px 12px;
-}
-
-.utilization-value strong {
-  font-size: 28px;
-}
-
-.utilization-value span {
+  gap: 8px;
   color: var(--text-tertiary);
+  font-size: 12px;
 }
 
-.utilization-track {
+.utilization-meta strong {
+  color: var(--text-primary);
+  font-size: 17px;
+}
+
+.status-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding: 14px 16px 16px;
+}
+
+.status-legend span {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.status-legend i {
+  width: 8px;
   height: 8px;
-  margin: 0 16px;
-  border-radius: 4px;
+  border-radius: 50%;
+}
+
+.status-legend strong {
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.legend-in-use { background: var(--info); }
+.legend-available { background: var(--success); }
+.legend-maintenance { background: var(--warning); }
+.legend-out { background: var(--danger); }
+
+.distribution-row {
+  grid-template-columns: minmax(70px, 1fr) minmax(56px, 100px) 36px 48px;
+}
+
+.distribution-bar {
+  height: 6px;
+  border-radius: 3px;
   background: var(--surface-muted);
   overflow: hidden;
 }
 
-.utilization-track span {
+.distribution-bar span {
   display: block;
   height: 100%;
-  border-radius: 4px;
+  border-radius: 3px;
   background: var(--brand-primary);
 }
 
@@ -425,5 +516,33 @@
 
   .overview-card:last-child {
     border-bottom: 0;
+  }
+
+  .utilization-content {
+    align-items: flex-start;
+  }
+
+  .utilization-donut {
+    width: 112px;
+    height: 112px;
+    flex-basis: 112px;
+  }
+
+  .utilization-donut::before {
+    width: 72px;
+    height: 72px;
+  }
+
+  .status-legend {
+    grid-template-columns: 1fr;
+  }
+
+  .distribution-row {
+    grid-template-columns: minmax(70px, 1fr) 36px 48px;
+  }
+
+  .distribution-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }

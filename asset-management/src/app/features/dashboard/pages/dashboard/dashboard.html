@@ -108,28 +108,53 @@
           }
         </section>
 
-        <section class="dashboard-panel utilization-panel">
-          <header class="panel-header">
-            <h2>{{ 'dashboard.utilizationTitle' | transloco }}</h2>
-          </header>
-          <div class="utilization-value">
-            <strong>{{ formatPercent(data.utilization.percentage) }}</strong>
-            <span
-              >{{ formatCount(data.utilization.inUse) }} /
-              {{ formatCount(data.utilization.total) }}</span
-            >
-          </div>
-          <div
-            class="utilization-track"
-            role="progressbar"
-            [attr.aria-valuemin]="0"
-            [attr.aria-valuemax]="100"
-            [attr.aria-valuenow]="data.utilization.percentage"
-          >
-            <span [style.width.%]="data.utilization.percentage"></span>
-          </div>
-          <p>{{ 'dashboard.utilizationDescription' | transloco }}</p>
-        </section>
+        <div class="dashboard-side-panels">
+          <section class="dashboard-panel utilization-panel">
+            <header class="panel-header">
+              <h2>{{ 'dashboard.utilizationTitle' | transloco }}</h2>
+            </header>
+            <div class="utilization-content">
+              <div
+                class="utilization-donut"
+                [style.background]="statusGradient(data.overview)"
+                role="img"
+                [attr.aria-label]="
+                  ('dashboard.utilizationTitle' | transloco) +
+                  ': ' +
+                  formatPercent(data.utilization.percentage)
+                "
+              >
+                <div>
+                  <strong>{{ formatPercent(data.utilization.percentage) }}</strong>
+                  <small>{{ 'dashboard.inUse' | transloco }}</small>
+                </div>
+              </div>
+              <div class="utilization-meta">
+                <span
+                  ><strong>{{ formatCount(data.utilization.inUse) }}</strong>
+                  {{ 'dashboard.inUse' | transloco }}</span
+                >
+                <span
+                  ><strong>{{ formatCount(data.utilization.total) }}</strong>
+                  {{ 'dashboard.total' | transloco }}</span
+                >
+              </div>
+            </div>
+            <p>{{ 'dashboard.utilizationDescription' | transloco }}</p>
+          </section>
+
+          <section class="dashboard-panel status-panel">
+            <header class="panel-header">
+              <h2>{{ 'dashboard.statusDistribution' | transloco }}</h2>
+            </header>
+            <div class="status-legend">
+              <span><i class="legend-in-use"></i>{{ 'dashboard.inUse' | transloco }} <strong>{{ formatCount(data.overview.inUse) }}</strong></span>
+              <span><i class="legend-available"></i>{{ 'dashboard.available' | transloco }} <strong>{{ formatCount(data.overview.available) }}</strong></span>
+              <span><i class="legend-maintenance"></i>{{ 'dashboard.maintenance' | transloco }} <strong>{{ formatCount(data.overview.maintenance) }}</strong></span>
+              <span><i class="legend-out"></i>{{ 'dashboard.outOfService' | transloco }} <strong>{{ formatCount(data.overview.outOfService) }}</strong></span>
+            </div>
+          </section>
+        </div>
       </div>
 
       <section class="distributions">
@@ -148,6 +173,9 @@
                 [queryParams]="{ location: item.filterValue }"
               >
                 <span>{{ item.label }}</span>
+                <div class="distribution-bar" aria-hidden="true">
+                  <span [style.width.%]="item.share"></span>
+                </div>
                 <strong>{{ formatCount(item.count) }}</strong>
                 <small>{{ formatPercent(item.share) }}</small>
               </a>
@@ -165,6 +193,9 @@
                 [queryParams]="{ category: item.filterValue }"
               >
                 <span>{{ item.label }}</span>
+                <div class="distribution-bar" aria-hidden="true">
+                  <span [style.width.%]="item.share"></span>
+                </div>
                 <strong>{{ formatCount(item.count) }}</strong>
                 <small>{{ formatPercent(item.share) }}</small>
               </a>
@@ -182,6 +213,9 @@
                 [queryParams]="{ department: item.filterValue }"
               >
                 <span>{{ item.label }}</span>
+                <div class="distribution-bar" aria-hidden="true">
+                  <span [style.width.%]="item.share"></span>
+                </div>
                 <strong>{{ formatCount(item.count) }}</strong>
                 <small>{{ formatPercent(item.share) }}</small>
               </a>
