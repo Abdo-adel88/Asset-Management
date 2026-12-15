@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of, throwError } from 'rxjs';
+import { vi } from 'vitest';
 import { Asset } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE, AssetDataSource } from '../../assets/services/asset-data-source';
 import { MockAssetDataSource } from '../../assets/services/mock-asset-data-source';
@@ -133,15 +134,18 @@ describe('PeopleService', () => {
 
   it('updates identity, synchronizes changed names, and skips synchronization for unchanged names', async () => {
     const service = TestBed.inject(PeopleService);
+    const assetSource = TestBed.inject(MockAssetDataSource);
+    const syncName = vi.spyOn(assetSource, 'updateAssignedPersonName');
     const updated = await firstValueFrom(service.updatePerson('emp-1', { name: 'Ahmed Updated' }));
     expect(updated.name).toBe('Ahmed Updated');
 
-    const assetSource = TestBed.inject(MockAssetDataSource);
+    expect(syncName).toHaveBeenCalledWith('emp-1', 'Ahmed Updated');
     expect((await firstValueFrom(assetSource.getAsset('asset-1')))?.assignedTo?.name)
       .toBe('Ahmed Updated');
 
     await expect(firstValueFrom(service.updatePerson('emp-1', { name: '  Ahmed Updated  ' })))
-      .resolves.toMatchObject({ name: '  Ahmed Updated  ' });
+      .resolves.toMatchObject({ name: 'Ahmed Updated' });
+    expect(syncName).toHaveBeenCalledTimes(1);
   });
 
   it('excludes the edited ID from uniqueness checks', async () => {
@@ -161,7 +165,7 @@ describe('PeopleService', () => {
       getPeople: () => of(people),
       getPerson: (id: string) => of(people.find((person) => person.id === id)),
       createPerson: () => of(people[0]),
-      updatePerson: () => of({ ...people[0], name: 'After Name' }),
+      updatePerson: vi.fn(() => of({ ...people[0], name: 'After Name' })),
       isIdentityAvailable: () => of(true),
     } as PeopleDataSource;
     const assetSource = {
@@ -179,6 +183,7 @@ describe('PeopleService', () => {
 
     await expect(firstValueFrom(TestBed.inject(PeopleService).updatePerson('emp-a', { name: 'After Name' })))
       .rejects.toThrow('asset sync failed');
+    expect(peopleSource.updatePerson).not.toHaveBeenCalled();
   });
 });
 

@@ -70,27 +70,28 @@ export class PeopleService {
       switchMap((existing) => {
         if (!existing) return throwError(() => new Error('Person not found'));
 
-        const employeeId = changes.employeeId ?? existing.employeeId;
-        const email = changes.email ?? existing.email;
+        const normalizedChanges =
+          changes.name === undefined ? changes : { ...changes, name: changes.name.trim() };
+        const employeeId = normalizedChanges.employeeId ?? existing.employeeId;
+        const email = normalizedChanges.email ?? existing.email;
         return this.peopleSource.isIdentityAvailable(employeeId, email, id).pipe(
           switchMap((available) => {
             if (!available) {
               return throwError(() => new Error('Employee ID or email already exists'));
             }
 
-            const nameChanged =
-              changes.name !== undefined &&
-              this.normalize(existing.name) !== this.normalize(changes.name);
-            const synchronize = nameChanged
-              ? this.assetSource.updateAssignedPersonName(id, changes.name as string)
+            const synchronize =
+              normalizedChanges.name !== undefined &&
+              this.normalize(existing.name) !== this.normalize(normalizedChanges.name)
+              ? this.assetSource.updateAssignedPersonName(id, normalizedChanges.name)
               : undefined;
 
             if (synchronize) {
               return synchronize.pipe(
-                switchMap(() => this.peopleSource.updatePerson(id, changes)),
+                switchMap(() => this.peopleSource.updatePerson(id, normalizedChanges)),
               );
             }
-            return this.peopleSource.updatePerson(id, changes);
+            return this.peopleSource.updatePerson(id, normalizedChanges);
           }),
         );
       }),
