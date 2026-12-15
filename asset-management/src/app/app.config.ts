@@ -10,6 +10,8 @@ import Aura from '@primeuix/themes/aura';
 import { routes } from './app.routes';
 import { ASSET_DATA_SOURCE } from './features/assets/services/asset-data-source';
 import { MockAssetDataSource } from './features/assets/services/mock-asset-data-source';
+import { PEOPLE_DATA_SOURCE } from './features/people/services/people-data-source';
+import { MockPeopleDataSource } from './features/people/services/mock-people-data-source';
 import { TranslocoHttpLoader } from './core/transloco.loader';
 
 registerLocaleData(localeEn, 'en');
@@ -37,5 +39,6 @@ export const appConfig: ApplicationConfig = {
         'eyJpZCI6ImJmZDVlMzI4LWVmNzgtNDY3OS1iOWMwLWY2ZmY5MjA0Y2Q1MSIsInByb2R1Y3QiOiJwcmltZXVpIiwidGllciI6ImNvbW11bml0eSIsInR5cGUiOiJkZXYiLCJpYXQiOjE3OTcyNTUzOTMsImV4cCI6MTgyODc5MTM5M30.XNYFbIfVEfau1IyhggUf62EAbrQsttFcACfY1WVJzPOTG0RU_hRpgRA4pMo6JzB1We4srDe97raQkmHc-l5uCw',
     }),
     { provide: ASSET_DATA_SOURCE, useExisting: MockAssetDataSource },
+    { provide: PEOPLE_DATA_SOURCE, useExisting: MockPeopleDataSource },
   ],
 };

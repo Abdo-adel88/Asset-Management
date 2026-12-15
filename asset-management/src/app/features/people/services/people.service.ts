@@ -1,0 +1,172 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable, combineLatest, switchMap, throwError } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { Asset } from '../../assets/models/asset.model';
+import { ASSET_DATA_SOURCE } from '../../assets/services/asset-data-source';
+import {
+  PeopleDirectory,
+  PeopleQuery,
+  Person,
+  PersonDetails,
+  PersonDirectoryRow,
+} from '../models/person.model';
+import { PEOPLE_DATA_SOURCE } from './people-data-source';
+
+@Injectable({ providedIn: 'root' })
+export class PeopleService {
+  private readonly peopleSource = inject(PEOPLE_DATA_SOURCE);
+  private readonly assetSource = inject(ASSET_DATA_SOURCE);
+
+  getDirectory(query: PeopleQuery): Observable<PeopleDirectory> {
+    return combineLatest([
+      this.peopleSource.getPeople(),
+      this.assetSource.getAssets(this.unfilteredAssetQuery()),
+    ]).pipe(
+      map(([people, page]) => {
+        const assetMap = this.buildAssetMap(page.items);
+        const rows = people.map((person) => this.toDirectoryRow(person, assetMap));
+        const summary = {
+          total: rows.length,
+          withAssignedAssets: rows.filter((person) => person.assignedAssetsCount > 0).length,
+          withoutAssignedAssets: rows.filter((person) => person.assignedAssetsCount === 0).length,
+        };
+
+        return {
+          summary,
+          people: rows.filter((person) => this.matchesQuery(person, query)),
+        };
+      }),
+    );
+  }
+
+  getPersonDetails(id: string): Observable<PersonDetails | undefined> {
+    return combineLatest([
+      this.peopleSource.getPerson(id),
+      this.assetSource.getAssets(this.unfilteredAssetQuery()),
+    ]).pipe(
+      map(([person, page]) => {
+        if (!person) return undefined;
+        const assetMap = this.buildAssetMap(page.items);
+        return {
+          ...this.toDirectoryRow(person, assetMap),
+          assets: assetMap.get(person.id) ?? [],
+        };
+      }),
+    );
+  }
+
+  createPerson(person: Omit<Person, 'id'>): Observable<Person> {
+    return this.peopleSource.isIdentityAvailable(person.employeeId, person.email).pipe(
+      switchMap((available) =>
+        available
+          ? this.peopleSource.createPerson(person)
+          : throwError(() => new Error('Employee ID or email already exists')),
+      ),
+    );
+  }
+
+  updatePerson(id: string, changes: Partial<Person>): Observable<Person> {
+    return this.peopleSource.getPerson(id).pipe(
+      switchMap((existing) => {
+        if (!existing) return throwError(() => new Error('Person not found'));
+
+        const employeeId = changes.employeeId ?? existing.employeeId;
+        const email = changes.email ?? existing.email;
+        return this.peopleSource.isIdentityAvailable(employeeId, email, id).pipe(
+          switchMap((available) => {
+            if (!available) {
+              return throwError(() => new Error('Employee ID or email already exists'));
+            }
+
+            const nameChanged =
+              changes.name !== undefined &&
+              this.normalize(existing.name) !== this.normalize(changes.name);
+            const synchronize = nameChanged
+              ? this.assetSource.updateAssignedPersonName(id, changes.name as string)
+              : undefined;
+
+            if (synchronize) {
+              return synchronize.pipe(
+                switchMap(() => this.peopleSource.updatePerson(id, changes)),
+              );
+            }
+            return this.peopleSource.updatePerson(id, changes);
+          }),
+        );
+      }),
+    );
+  }
+
+  private unfilteredAssetQuery() {
+    return {
+      search: '',
+      filters: {
+        categories: [],
+        statuses: [],
+        criticalities: [],
+        locations: [],
+        departments: [],
+        conditions: [],
+      },
+      sortField: 'createdAt' as const,
+      sortOrder: 'asc' as const,
+      page: 1,
+      pageSize: 1000,
+    };
+  }
+
+  private buildAssetMap(assets: Asset[]): Map<string, Asset[]> {
+    const map = new Map<string, Asset[]>();
+    for (const asset of assets) {
+      const personId = asset.assignedTo?.id;
+      if (!personId) continue;
+      map.set(personId, [...(map.get(personId) ?? []), asset]);
+    }
+    return map;
+  }
+
+  private toDirectoryRow(person: Person, assetMap: Map<string, Asset[]>): PersonDirectoryRow {
+    const assets = assetMap.get(person.id) ?? [];
+    return {
+      ...person,
+      assignedAssetsCount: assets.length,
+      recordedAssetValue: assets.reduce(
+        (total, asset) => total + (typeof asset.purchaseCost === 'number' ? asset.purchaseCost : 0),
+        0,
+      ),
+      hasPartialAssetValue: assets.some((asset) => typeof asset.purchaseCost !== 'number'),
+    };
+  }
+
+  private matchesQuery(person: PersonDirectoryRow, query: PeopleQuery): boolean {
+    const normalizedSearch = query.search.trim().toLocaleLowerCase();
+    const matchesSearch =
+      !normalizedSearch ||
+      [person.name, person.employeeId, person.email].some((value) =>
+        value.toLocaleLowerCase().includes(normalizedSearch),
+      );
+    const matchesDepartments =
+      !query.departments.length || query.departments.includes(person.department);
+    const matchesLocations =
+      !query.locations.length || query.locations.includes(person.location);
+    const matchesStatuses =
+      !query.employmentStatuses.length ||
+      query.employmentStatuses.includes(person.employmentStatus);
+    const matchesAssets =
+      query.hasAssignedAssets === 'all' ||
+      (query.hasAssignedAssets === 'yes' && person.assignedAssetsCount > 0) ||
+      (query.hasAssignedAssets === 'no' && person.assignedAssetsCount === 0);
+
+    return (
+      matchesSearch &&
+      matchesDepartments &&
+      matchesLocations &&
+      matchesStatuses &&
+      matchesAssets
+    );
+  }
+
+  private normalize(value: string): string {
+    return value.trim().toLocaleLowerCase();
+  }
+}

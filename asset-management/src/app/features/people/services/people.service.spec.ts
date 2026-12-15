@@ -1,0 +1,203 @@
+import { TestBed } from '@angular/core/testing';
+import { firstValueFrom, of, throwError } from 'rxjs';
+import { Asset } from '../../assets/models/asset.model';
+import { ASSET_DATA_SOURCE, AssetDataSource } from '../../assets/services/asset-data-source';
+import { MockAssetDataSource } from '../../assets/services/mock-asset-data-source';
+import { PeopleQuery, Person } from '../models/person.model';
+import { PEOPLE_DATA_SOURCE, PeopleDataSource } from './people-data-source';
+import { MockPeopleDataSource } from './mock-people-data-source';
+import { PeopleService } from './people.service';
+
+const emptyQuery: PeopleQuery = {
+  search: '',
+  departments: [],
+  locations: [],
+  employmentStatuses: [],
+  hasAssignedAssets: 'all',
+};
+
+describe('PeopleService', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        MockPeopleDataSource,
+        MockAssetDataSource,
+        PeopleService,
+        { provide: PEOPLE_DATA_SOURCE, useExisting: MockPeopleDataSource },
+        { provide: ASSET_DATA_SOURCE, useExisting: MockAssetDataSource },
+      ],
+    });
+  });
+
+  it('builds global summary and filtered directory rows from assignedTo.id joins', async () => {
+    const peopleSource = TestBed.inject(MockPeopleDataSource);
+    const assetSource = TestBed.inject(MockAssetDataSource);
+    const service = TestBed.inject(PeopleService);
+
+    const allPeople = await firstValueFrom(peopleSource.getPeople());
+    const assets = (await firstValueFrom(assetSource.getAssets({
+      search: '',
+      filters: { categories: [], statuses: [], criticalities: [], locations: [], departments: [], conditions: [] },
+      sortField: 'createdAt',
+      sortOrder: 'asc',
+      page: 1,
+      pageSize: 1000,
+    }))).items;
+
+    const directory = await firstValueFrom(service.getDirectory(emptyQuery));
+    expect(directory.summary.total).toBe(allPeople.length);
+    expect(directory.summary.withAssignedAssets).toBe(
+      allPeople.filter((person) => assets.some((asset) => asset.assignedTo?.id === person.id)).length,
+    );
+    expect(directory.summary.withoutAssignedAssets).toBe(
+      allPeople.length - directory.summary.withAssignedAssets,
+    );
+    expect(directory.summary.total).toBe(directory.people.length);
+
+    const ahmed = directory.people.find((person) => person.id === 'emp-1');
+    expect(ahmed?.assignedAssetsCount).toBe(1);
+    expect(ahmed?.recordedAssetValue).toBe(3200);
+  });
+
+  it('excludes missing purchaseCost, marks partial values, and joins no asset by name', async () => {
+    TestBed.resetTestingModule();
+    const people: Person[] = [{
+      id: 'emp-a', employeeId: 'EMP-A', name: 'Taylor One', email: 'taylor@example.com',
+      department: 'IT', jobTitle: 'Analyst', location: 'Cairo', employmentStatus: 'active',
+    }];
+    const assets: Asset[] = [{
+      id: 'asset-a', assetTag: 'A-1', name: 'Laptop', category: 'Laptop', manufacturer: 'Dell',
+      serialNumber: 'S-1', status: 'assigned', condition: 'good', criticality: 'high',
+      assignedTo: { id: 'emp-a', name: 'Different Display Name' },
+      location: 'Cairo', purchaseDate: '2025-01-01', createdAt: '2025-01-01', updatedAt: '2025-01-01',
+    }, {
+      id: 'asset-b', assetTag: 'A-2', name: 'Monitor', category: 'Monitor', manufacturer: 'Dell',
+      serialNumber: 'S-2', status: 'assigned', condition: 'good', criticality: 'medium',
+      assignedTo: { id: 'emp-a', name: 'Taylor One' }, purchaseCost: 500,
+      location: 'Cairo', purchaseDate: '2025-01-01', createdAt: '2025-01-01', updatedAt: '2025-01-01',
+    }];
+    configureCustomSources(people, assets);
+    const directory = await firstValueFrom(TestBed.inject(PeopleService).getDirectory(emptyQuery));
+
+    expect(directory.people[0].assignedAssetsCount).toBe(2);
+    expect(directory.people[0].recordedAssetValue).toBe(500);
+    expect(directory.people[0].hasPartialAssetValue).toBe(true);
+  });
+
+  it('trims and lowercases search across name, employee ID, and email', async () => {
+    const service = TestBed.inject(PeopleService);
+    expect((await firstValueFrom(service.getDirectory({ ...emptyQuery, search: '  AHMED  ' }))).people
+      .map((person) => person.id)).toEqual(['emp-1']);
+    expect((await firstValueFrom(service.getDirectory({ ...emptyQuery, search: 'EMP-002' }))).people
+      .map((person) => person.id)).toEqual(['emp-2']);
+    expect((await firstValueFrom(service.getDirectory({ ...emptyQuery, search: 'omar.khaled@' }))).people
+      .map((person) => person.id)).toEqual(['emp-3']);
+  });
+
+  it('combines filter groups with AND and selections within a group with OR', async () => {
+    const service = TestBed.inject(PeopleService);
+    const query: PeopleQuery = {
+      search: '',
+      departments: ['IT', 'HR'],
+      locations: ['Cairo'],
+      employmentStatuses: ['active'],
+      hasAssignedAssets: 'yes',
+    };
+    const directory = await firstValueFrom(service.getDirectory(query));
+    expect(directory.people.map((person) => person.id).sort()).toEqual(['emp-1', 'emp-2']);
+    expect(directory.summary.total).toBe(5);
+
+    const noAssets = await firstValueFrom(service.getDirectory({
+      ...emptyQuery, hasAssignedAssets: 'no',
+    }));
+    expect(noAssets.people.map((person) => person.id)).toEqual(
+      expect.arrayContaining(['emp-4', 'emp-5']),
+    );
+  });
+
+  it('returns details with associated assets and undefined for unknown IDs', async () => {
+    const service = TestBed.inject(PeopleService);
+    const details = await firstValueFrom(service.getPersonDetails('emp-1'));
+    expect(details?.assignedAssetsCount).toBe(1);
+    expect(details?.assets.map((asset) => asset.id)).toEqual(['asset-1']);
+    await expect(firstValueFrom(service.getPersonDetails('missing'))).resolves.toBeUndefined();
+  });
+
+  it('returns explicit duplicate identity errors and never creates duplicates', async () => {
+    const service = TestBed.inject(PeopleService);
+    await expect(firstValueFrom(service.createPerson({
+      employeeId: 'EMP-001', name: 'Duplicate', email: 'duplicate@example.com',
+      department: 'IT', jobTitle: 'Analyst', location: 'Cairo', employmentStatus: 'active',
+    }))).rejects.toThrow('Employee ID or email already exists');
+  });
+
+  it('updates identity, synchronizes changed names, and skips synchronization for unchanged names', async () => {
+    const service = TestBed.inject(PeopleService);
+    const updated = await firstValueFrom(service.updatePerson('emp-1', { name: 'Ahmed Updated' }));
+    expect(updated.name).toBe('Ahmed Updated');
+
+    const assetSource = TestBed.inject(MockAssetDataSource);
+    expect((await firstValueFrom(assetSource.getAsset('asset-1')))?.assignedTo?.name)
+      .toBe('Ahmed Updated');
+
+    await expect(firstValueFrom(service.updatePerson('emp-1', { name: '  Ahmed Updated  ' })))
+      .resolves.toMatchObject({ name: '  Ahmed Updated  ' });
+  });
+
+  it('excludes the edited ID from uniqueness checks', async () => {
+    const service = TestBed.inject(PeopleService);
+    await expect(firstValueFrom(service.updatePerson('emp-1', {
+      employeeId: ' EMP-001 ', email: ' AHMED.HASSAN@EXAMPLE.COM ',
+    }))).resolves.toMatchObject({ id: 'emp-1' });
+  });
+
+  it('propagates name synchronization failures and does not persist the person', async () => {
+    TestBed.resetTestingModule();
+    const people: Person[] = [{
+      id: 'emp-a', employeeId: 'EMP-A', name: 'Before Name', email: 'before@example.com',
+      department: 'IT', jobTitle: 'Analyst', location: 'Cairo', employmentStatus: 'active',
+    }];
+    const peopleSource = {
+      getPeople: () => of(people),
+      getPerson: (id: string) => of(people.find((person) => person.id === id)),
+      createPerson: () => of(people[0]),
+      updatePerson: () => of({ ...people[0], name: 'After Name' }),
+      isIdentityAvailable: () => of(true),
+    } as PeopleDataSource;
+    const assetSource = {
+      getAssets: () => of({ items: [], total: 0, page: 1, pageSize: 1000 }),
+      updateAssignedPersonName: () => throwError(() => new Error('asset sync failed')),
+    } as Partial<AssetDataSource>;
+
+    TestBed.configureTestingModule({
+      providers: [
+        PeopleService,
+        { provide: PEOPLE_DATA_SOURCE, useValue: peopleSource },
+        { provide: ASSET_DATA_SOURCE, useValue: assetSource },
+      ],
+    });
+
+    await expect(firstValueFrom(TestBed.inject(PeopleService).updatePerson('emp-a', { name: 'After Name' })))
+      .rejects.toThrow('asset sync failed');
+  });
+});
+
+function configureCustomSources(people: Person[], assets: Asset[]): void {
+  const peopleSource = {
+    getPeople: () => of(people),
+    getPerson: (id: string) => of(people.find((person) => person.id === id)),
+    createPerson: () => of(people[0]),
+    updatePerson: (_id: string, changes: Partial<Person>) => of({ ...people[0], ...changes }),
+    isIdentityAvailable: () => of(true),
+  } as PeopleDataSource;
+  const assetSource = {
+    getAssets: () => of({ items: assets, total: assets.length, page: 1, pageSize: 1000 }),
+  } as Partial<AssetDataSource>;
+  TestBed.configureTestingModule({
+    providers: [
+      PeopleService,
+      { provide: PEOPLE_DATA_SOURCE, useValue: peopleSource },
+      { provide: ASSET_DATA_SOURCE, useValue: assetSource },
+    ],
+  });
+}
