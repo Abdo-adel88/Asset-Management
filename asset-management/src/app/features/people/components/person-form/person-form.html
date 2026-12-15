@@ -1,0 +1,153 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="person-form">
+  @if (error()) {
+    <div class="form-alert" role="alert">{{ error() }}</div>
+  }
+
+  <div class="form-grid">
+    <div class="field">
+      <label for="employee-id">{{ 'people.form.employeeId' | transloco }} <span>*</span></label>
+      <input
+        id="employee-id"
+        pInputText
+        formControlName="employeeId"
+        required
+        [class.invalid]="fieldInvalid('employeeId')"
+        [attr.aria-invalid]="fieldInvalid('employeeId')"
+        [attr.aria-describedby]="fieldInvalid('employeeId') ? 'employee-id-error' : null"
+      />
+      @if (fieldInvalid('employeeId')) {
+        <small id="employee-id-error" class="field-error">{{ fieldError('employeeId') }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="person-name">{{ 'people.form.name' | transloco }} <span>*</span></label>
+      <input
+        id="person-name"
+        pInputText
+        formControlName="name"
+        required
+        [class.invalid]="fieldInvalid('name')"
+        [attr.aria-invalid]="fieldInvalid('name')"
+        [attr.aria-describedby]="fieldInvalid('name') ? 'person-name-error' : null"
+      />
+      @if (fieldInvalid('name')) {
+        <small id="person-name-error" class="field-error">{{ fieldError('name') }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="person-email">{{ 'people.form.email' | transloco }} <span>*</span></label>
+      <input
+        id="person-email"
+        pInputText
+        type="email"
+        formControlName="email"
+        required
+        [class.invalid]="fieldInvalid('email')"
+        [attr.aria-invalid]="fieldInvalid('email')"
+        [attr.aria-describedby]="fieldInvalid('email') ? 'person-email-error' : null"
+      />
+      @if (fieldInvalid('email')) {
+        <small id="person-email-error" class="field-error">{{ fieldError('email') }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="person-department"
+        >{{ 'people.form.department' | transloco }} <span>*</span></label
+      >
+      <input
+        id="person-department"
+        pInputText
+        formControlName="department"
+        required
+        [class.invalid]="fieldInvalid('department')"
+        [attr.aria-invalid]="fieldInvalid('department')"
+        [attr.aria-describedby]="fieldInvalid('department') ? 'person-department-error' : null"
+      />
+      @if (fieldInvalid('department')) {
+        <small id="person-department-error" class="field-error">{{
+          fieldError('department')
+        }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="person-job-title"
+        >{{ 'people.form.jobTitle' | transloco }} <span>*</span></label
+      >
+      <input
+        id="person-job-title"
+        pInputText
+        formControlName="jobTitle"
+        required
+        [class.invalid]="fieldInvalid('jobTitle')"
+        [attr.aria-invalid]="fieldInvalid('jobTitle')"
+        [attr.aria-describedby]="fieldInvalid('jobTitle') ? 'person-job-title-error' : null"
+      />
+      @if (fieldInvalid('jobTitle')) {
+        <small id="person-job-title-error" class="field-error">{{
+          fieldError('jobTitle')
+        }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="person-location">{{ 'people.form.location' | transloco }} <span>*</span></label>
+      <input
+        id="person-location"
+        pInputText
+        formControlName="location"
+        required
+        [class.invalid]="fieldInvalid('location')"
+        [attr.aria-invalid]="fieldInvalid('location')"
+        [attr.aria-describedby]="fieldInvalid('location') ? 'person-location-error' : null"
+      />
+      @if (fieldInvalid('location')) {
+        <small id="person-location-error" class="field-error">{{ fieldError('location') }}</small>
+      }
+    </div>
+
+    <div class="field">
+      <label id="employment-status-label" for="employment-status">
+        {{ 'people.form.employmentStatus' | transloco }} <span>*</span>
+      </label>
+      <p-select
+        inputId="employment-status"
+        formControlName="employmentStatus"
+        [options]="employmentStatuses"
+        required
+        [attr.aria-describedby]="
+          fieldInvalid('employmentStatus') ? 'employment-status-error' : null
+        "
+        [attr.aria-invalid]="fieldInvalid('employmentStatus')"
+        [ariaLabelledBy]="'employment-status-label'"
+      >
+        <ng-template #selectedItem let-status>{{ 'people.form.' + status | transloco }}</ng-template>
+        <ng-template #item let-status>{{ 'people.form.' + status | transloco }}</ng-template>
+      </p-select>
+      @if (fieldInvalid('employmentStatus')) {
+        <small id="employment-status-error" class="field-error">{{
+          fieldError('employmentStatus')
+        }}</small>
+      }
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <p-button
+      type="button"
+      [label]="'common.cancel' | transloco"
+      severity="secondary"
+      [text]="true"
+      (onClick)="cancelled.emit()"
+    />
+    <p-button
+      type="submit"
+      [label]="'common.save' | transloco"
+      icon="pi pi-check"
+      [loading]="loading()"
+    />
+  </div>
+</form>
