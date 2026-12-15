@@ -1,0 +1,188 @@
+<main class="dashboard-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Nexa Solutions</p>
+      <h1>{{ 'dashboard.title' | transloco }}</h1>
+      <p>{{ 'dashboard.description' | transloco }}</p>
+    </div>
+    <a class="header-action" [routerLink]="['/assets']" [queryParams]="{ add: 'true' }">
+      <p-button [label]="'dashboard.addAsset' | transloco" icon="pi pi-plus" />
+    </a>
+  </header>
+
+  @if (loading()) {
+    <div class="dashboard-state" role="status">
+      <i class="pi pi-spin pi-spinner"></i>
+      <p>{{ 'dashboard.loading' | transloco }}</p>
+    </div>
+  } @else if (error()) {
+    <div class="dashboard-state state-error" role="alert">
+      <i class="pi pi-exclamation-circle"></i>
+      <h2>{{ 'dashboard.loadError' | transloco }}</h2>
+      <p-button
+        [label]="'dashboard.retry' | transloco"
+        icon="pi pi-refresh"
+        (onClick)="load()"
+      />
+    </div>
+  } @else if (view(); as data) {
+    @if (data.overview.total === 0) {
+      <div class="dashboard-state">
+        <i class="pi pi-box"></i>
+        <h2>{{ 'dashboard.empty' | transloco }}</h2>
+      </div>
+    } @else {
+      <section class="overview-grid" [attr.aria-label]="'dashboard.title' | transloco">
+        <a class="overview-card" [routerLink]="['/assets']">
+          <span class="overview-icon total"><i class="pi pi-box"></i></span>
+          <span>
+            <strong>{{ data.overview.total }}</strong>
+            <small>{{ 'dashboard.total' | transloco }}</small>
+          </span>
+        </a>
+        <a class="overview-card" [routerLink]="['/assets']" [queryParams]="{ status: 'assigned' }">
+          <span class="overview-icon assigned"><i class="pi pi-user"></i></span>
+          <span>
+            <strong>{{ data.overview.inUse }}</strong>
+            <small>{{ 'dashboard.inUse' | transloco }}</small>
+          </span>
+        </a>
+        <a class="overview-card" [routerLink]="['/assets']" [queryParams]="{ status: 'available' }">
+          <span class="overview-icon available"><i class="pi pi-check-circle"></i></span>
+          <span>
+            <strong>{{ data.overview.available }}</strong>
+            <small>{{ 'dashboard.available' | transloco }}</small>
+          </span>
+        </a>
+        <a
+          class="overview-card"
+          [routerLink]="['/assets']"
+          [queryParams]="{ status: 'maintenance' }"
+        >
+          <span class="overview-icon maintenance"><i class="pi pi-wrench"></i></span>
+          <span>
+            <strong>{{ data.overview.maintenance }}</strong>
+            <small>{{ 'dashboard.maintenance' | transloco }}</small>
+          </span>
+        </a>
+        <a
+          class="overview-card"
+          [routerLink]="['/assets']"
+          [queryParams]="{ status: 'lost,retired' }"
+        >
+          <span class="overview-icon out"><i class="pi pi-ban"></i></span>
+          <span>
+            <strong>{{ data.overview.outOfService }}</strong>
+            <small>{{ 'dashboard.outOfService' | transloco }}</small>
+          </span>
+        </a>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="dashboard-panel attention-panel">
+          <header class="panel-header">
+            <h2>{{ 'dashboard.attentionTitle' | transloco }}</h2>
+            <span>{{ data.attention.length }}</span>
+          </header>
+          @if (data.attention.length === 0) {
+            <div class="attention-empty">
+              <i class="pi pi-check-circle"></i>
+              <p>{{ 'dashboard.attentionEmpty' | transloco }}</p>
+            </div>
+          } @else {
+            <div class="attention-list">
+              @for (item of data.attention; track item.id) {
+                <a
+                  class="attention-item"
+                  [routerLink]="['/assets', item.assetId]"
+                  [attr.aria-label]="
+                    ('dashboard.viewAsset' | transloco) + ': ' + item.assetName
+                  "
+                >
+                  <span class="severity-mark" [class]="item.severity"></span>
+                  <span class="attention-copy">
+                    <strong>{{ item.assetName }}</strong>
+                    <small>{{ item.assetTag }} · {{ item.context }}</small>
+                  </span>
+                  <i class="pi pi-angle-right"></i>
+                </a>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="dashboard-panel utilization-panel">
+          <header class="panel-header">
+            <h2>{{ 'dashboard.utilizationTitle' | transloco }}</h2>
+          </header>
+          <div class="utilization-value">
+            <strong>{{ data.utilization.percentage }}%</strong>
+            <span>{{ data.utilization.inUse }} / {{ data.utilization.total }}</span>
+          </div>
+          <div
+            class="utilization-track"
+            role="progressbar"
+            [attr.aria-valuemin]="0"
+            [attr.aria-valuemax]="100"
+            [attr.aria-valuenow]="data.utilization.percentage"
+          >
+            <span [style.width.%]="data.utilization.percentage"></span>
+          </div>
+          <p>{{ 'dashboard.utilizationDescription' | transloco }}</p>
+        </section>
+      </div>
+
+      <section class="distributions">
+        <header class="panel-header distribution-heading">
+          <h2>{{ 'dashboard.distributionTitle' | transloco }}</h2>
+        </header>
+        <div class="distribution-grid">
+          <section class="dashboard-panel distribution-panel">
+            <header><h3>{{ 'dashboard.locations' | transloco }}</h3></header>
+            @for (item of data.distribution.locations; track item.label) {
+              <a
+                class="distribution-row"
+                [routerLink]="['/assets']"
+                [queryParams]="{ location: item.filterValue }"
+              >
+                <span>{{ item.label }}</span>
+                <strong>{{ item.count }}</strong>
+                <small>{{ item.share }}%</small>
+              </a>
+            }
+          </section>
+
+          <section class="dashboard-panel distribution-panel">
+            <header><h3>{{ 'dashboard.categories' | transloco }}</h3></header>
+            @for (item of data.distribution.categories; track item.label) {
+              <a
+                class="distribution-row"
+                [routerLink]="['/assets']"
+                [queryParams]="{ category: item.filterValue }"
+              >
+                <span>{{ item.label }}</span>
+                <strong>{{ item.count }}</strong>
+                <small>{{ item.share }}%</small>
+              </a>
+            }
+          </section>
+
+          <section class="dashboard-panel distribution-panel">
+            <header><h3>{{ 'dashboard.departments' | transloco }}</h3></header>
+            @for (item of data.distribution.departments; track item.label) {
+              <a
+                class="distribution-row"
+                [routerLink]="['/assets']"
+                [queryParams]="{ department: item.filterValue }"
+              >
+                <span>{{ item.label }}</span>
+                <strong>{{ item.count }}</strong>
+                <small>{{ item.share }}%</small>
+              </a>
+            }
+          </section>
+        </div>
+      </section>
+    }
+  }
+</main>

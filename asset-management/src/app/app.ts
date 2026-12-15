@@ -31,9 +31,14 @@ import { LocaleService } from './core/locale.service';
             <i class="pi pi-box"></i><span>{{ 'shell.assets' | transloco }}</span
             ><small>10</small>
           </a>
-          <a href="#"
-            ><i class="pi pi-chart-bar"></i><span>{{ 'shell.dashboard' | transloco }}</span></a
+          <a
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMobileNav()"
           >
+            <i class="pi pi-chart-bar"></i><span>{{ 'shell.dashboard' | transloco }}</span>
+          </a>
           <a href="#"
             ><i class="pi pi-users"></i><span>{{ 'shell.people' | transloco }}</span></a
           >

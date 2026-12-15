@@ -7,5 +7,10 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/assets/assets.routes').then((module) => module.ASSET_ROUTES),
   },
+  {
+    path: 'dashboard',
+    loadChildren: () =>
+      import('./features/dashboard/dashboard.routes').then((module) => module.DASHBOARD_ROUTES),
+  },
   { path: '**', redirectTo: 'assets' },
 ];
