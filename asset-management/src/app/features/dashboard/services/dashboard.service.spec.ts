@@ -9,22 +9,43 @@ describe('DashboardService', () => {
     const assets: Asset[] = [
       {
         id: 'lost-1', assetTag: 'AST-1', name: 'Lost Laptop', category: 'Laptop',
-        manufacturer: 'Dell', serialNumber: 'SN-1', status: 'lost', condition: 'damaged',
+        manufacturer: 'Dell', serialNumber: 'SN-1', status: 'lost', condition: 'good',
         criticality: 'high', location: 'Cairo', department: 'IT',
-        purchaseDate: '2025-01-01', warrantyExpiry: '2027-01-01',
+        purchaseDate: '2025-01-01', warrantyExpiry: '2028-01-01',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
       {
-        id: 'available-1', assetTag: 'AST-2', name: 'Available Monitor', category: 'Monitor',
-        manufacturer: 'HP', serialNumber: 'SN-2', status: 'available', condition: 'good',
+        id: 'maintenance-1', assetTag: 'AST-2', name: 'Maintenance Monitor', category: 'Monitor',
+        manufacturer: 'HP', serialNumber: 'SN-2', status: 'maintenance', condition: 'good',
         criticality: 'low', location: 'Cairo', department: 'Operations',
+        purchaseDate: '2025-01-01', warrantyExpiry: '2028-01-01',
+        createdAt: '2025-01-01', updatedAt: '2025-01-01',
+      },
+      {
+        id: 'damaged-1', assetTag: 'AST-3', name: 'Damaged Keyboard', category: 'Keyboard',
+        manufacturer: 'Logitech', serialNumber: 'SN-3', status: 'assigned', condition: 'damaged',
+        criticality: 'medium', location: 'Cairo', department: 'IT',
+        purchaseDate: '2025-01-01', warrantyExpiry: '2028-01-01',
+        createdAt: '2025-01-01', updatedAt: '2025-01-01',
+      },
+      {
+        id: 'warranty-1', assetTag: 'AST-4', name: 'Warranty Laptop', category: 'Laptop',
+        manufacturer: 'Lenovo', serialNumber: 'SN-4', status: 'assigned', condition: 'good',
+        criticality: 'high', location: 'Cairo', department: 'IT',
         purchaseDate: '2025-01-01', warrantyExpiry: '2027-01-15',
+        createdAt: '2025-01-01', updatedAt: '2025-01-01',
+      },
+      {
+        id: 'available-1', assetTag: 'AST-5', name: 'Available Monitor', category: 'Monitor',
+        manufacturer: 'Acer', serialNumber: 'SN-5', status: 'available', condition: 'good',
+        criticality: 'low', location: 'Cairo', department: 'Operations',
+        purchaseDate: '2025-01-01', warrantyExpiry: '2028-01-01',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
     ];
 
     const source = {
-      getAssets: () => of({ items: assets, total: 2, page: 1, pageSize: 1000 }),
+      getAssets: () => of({ items: assets, total: 5, page: 1, pageSize: 1000 }),
     } as Partial<AssetDataSource>;
 
     TestBed.configureTestingModule({
@@ -37,12 +58,12 @@ describe('DashboardService', () => {
     const service = TestBed.inject(DashboardService);
     service.getDashboard(new Date('2026-12-15T00:00:00Z')).subscribe((view) => {
       expect(view.overview).toEqual({
-        total: 2, inUse: 0, available: 1, maintenance: 0, outOfService: 1,
+        total: 5, inUse: 2, available: 1, maintenance: 1, outOfService: 1,
       });
-      expect(view.utilization).toEqual({ inUse: 0, total: 2, percentage: 0 });
-      expect(view.attention.map((item) => item.reason)).toContain('lost');
-      expect(view.attention.map((item) => item.reason)).toContain('warranty');
-      expect(view.attention.map((item) => item.reason)).not.toContain('unassigned');
+      expect(view.utilization).toEqual({ inUse: 2, total: 5, percentage: 40 });
+      expect(view.attention.map((item) => item.reason)).toEqual([
+        'lost', 'maintenance', 'damaged', 'warranty', 'unassigned',
+      ]);
       expect(view.distribution.locations[0].label).toBe('Cairo');
     });
   });
