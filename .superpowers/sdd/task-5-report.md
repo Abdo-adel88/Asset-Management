@@ -42,3 +42,15 @@ Verification from `D:\Asset-Management\.worktrees\dashboard\asset-management`:
 | `.\node_modules\.bin\ng.cmd test --watch=false --include='src/app/features/dashboard/pages/dashboard/dashboard.spec.ts'` | Passed: 1 test file, 1 test. |
 | `.\node_modules\.bin\ng.cmd test --watch=false` | Passed: 4 test files, 5 tests. |
 | `.\node_modules\.bin\ng.cmd build` | Passed. Existing initial bundle budget warning: 832.45 kB vs 600 kB; exit code 0. |
+
+## Timezone portability follow-up (2026-12-15)
+
+- Changed the dashboard service spec's reference date to local midnight with `new Date(2026, 11, 15, 0, 0, 0, 0)`.
+- Confirmed `TZ=America/Los_Angeles` is supported by Node in this Windows shell (`Intl.DateTimeFormat().resolvedOptions().timeZone` reported `America/Los_Angeles`).
+
+| Command | Outcome |
+| --- | --- |
+| Focused service test in current timezone (`Africa/Cairo`) | Passed: 1 test file, 1 test. |
+| Focused service test with `TZ=America/Los_Angeles` | Passed: 1 test file, 1 test. |
+
+Before the date change, the focused test under `America/Los_Angeles` produced an unhandled assertion error at the expected attention reasons, confirming the timezone-dependent failure.

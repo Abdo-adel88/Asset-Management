@@ -84,7 +84,7 @@ describe('DashboardService', () => {
     });
 
     const service = TestBed.inject(DashboardService);
-    service.getDashboard(new Date('2026-12-15T00:00:00Z')).subscribe((view) => {
+    service.getDashboard(new Date(2026, 11, 15, 0, 0, 0, 0)).subscribe((view) => {
       expect(view.overview).toEqual({
         total: 9, inUse: 5, available: 2, maintenance: 1, outOfService: 1,
       });
