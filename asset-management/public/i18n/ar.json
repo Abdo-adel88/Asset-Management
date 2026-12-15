@@ -206,6 +206,7 @@
             "jobTitle": "المسمى الوظيفي",
             "location": "الموقع",
             "employmentStatus": "الحالة الوظيفية",
+            "chooseEmploymentStatus": "اختر الحالة الوظيفية",
             "active": "على رأس العمل",
             "inactive": "غير نشط",
             "required": "هذا الحقل مطلوب.",

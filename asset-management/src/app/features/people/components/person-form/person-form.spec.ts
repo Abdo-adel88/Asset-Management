@@ -24,6 +24,7 @@ class PersonFormTestTranslocoLoader implements TranslocoLoader {
           jobTitle: 'Job title',
           location: 'Location',
           employmentStatus: 'Employment status',
+          chooseEmploymentStatus: 'Choose employment status',
           active: 'Active',
           inactive: 'Inactive',
         },
@@ -101,6 +102,7 @@ describe('PersonForm', () => {
       'person-department',
       'person-job-title',
       'person-location',
+      'employment-status',
     ]) {
       const control = fixture.nativeElement.querySelector(`#${controlId}`);
       const errorId = control.getAttribute('aria-describedby');

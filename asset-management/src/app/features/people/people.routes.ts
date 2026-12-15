@@ -7,4 +7,9 @@ export const PEOPLE_ROUTES: Routes = [
     loadComponent: () =>
       import('./pages/people-list/people-list').then((module) => module.PeopleList),
   },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./pages/person-details/person-details').then((module) => module.PersonDetails),
+  },
 ];

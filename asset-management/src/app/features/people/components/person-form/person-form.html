@@ -74,9 +74,7 @@
     </div>
 
     <div class="field">
-      <label for="person-job-title"
-        >{{ 'people.form.jobTitle' | transloco }} <span>*</span></label
-      >
+      <label for="person-job-title">{{ 'people.form.jobTitle' | transloco }} <span>*</span></label>
       <input
         id="person-job-title"
         pInputText
@@ -87,9 +85,7 @@
         [attr.aria-describedby]="fieldInvalid('jobTitle') ? 'person-job-title-error' : null"
       />
       @if (fieldInvalid('jobTitle')) {
-        <small id="person-job-title-error" class="field-error">{{
-          fieldError('jobTitle')
-        }}</small>
+        <small id="person-job-title-error" class="field-error">{{ fieldError('jobTitle') }}</small>
       }
     </div>
 
@@ -117,14 +113,23 @@
         inputId="employment-status"
         formControlName="employmentStatus"
         [options]="employmentStatuses"
+        [placeholder]="'people.form.chooseEmploymentStatus' | transloco"
         required
         [attr.aria-describedby]="
           fieldInvalid('employmentStatus') ? 'employment-status-error' : null
         "
         [attr.aria-invalid]="fieldInvalid('employmentStatus')"
         [ariaLabelledBy]="'employment-status-label'"
+        [pt]="{
+          label: {
+            'aria-describedby': fieldInvalid('employmentStatus') ? 'employment-status-error' : null,
+            'aria-invalid': fieldInvalid('employmentStatus'),
+          },
+        }"
       >
-        <ng-template #selectedItem let-status>{{ 'people.form.' + status | transloco }}</ng-template>
+        <ng-template #selectedItem let-status>{{
+          'people.form.' + status | transloco
+        }}</ng-template>
         <ng-template #item let-status>{{ 'people.form.' + status | transloco }}</ng-template>
       </p-select>
       @if (fieldInvalid('employmentStatus')) {

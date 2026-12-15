@@ -42,7 +42,7 @@ export class PersonForm {
     department: ['', Validators.required],
     jobTitle: ['', Validators.required],
     location: ['', Validators.required],
-    employmentStatus: ['active' as EmploymentStatus, Validators.required],
+    employmentStatus: this.fb.nonNullable.control<EmploymentStatus | ''>('', Validators.required),
   });
 
   constructor() {
@@ -74,11 +74,19 @@ export class PersonForm {
       return;
     }
 
+    const { employmentStatus, ...personFields } = this.form.getRawValue();
+    if (employmentStatus === '') {
+      this.form.markAllAsTouched();
+      this.error.set(this.transloco.translate('people.form.reviewRequired'));
+      return;
+    }
+
+    const value = { ...personFields, employmentStatus };
     this.loading.set(true);
     const id = this.editingId();
     const request = id
-      ? this.peopleService.updatePerson(id, this.form.getRawValue())
-      : this.peopleService.createPerson(this.form.getRawValue());
+      ? this.peopleService.updatePerson(id, value)
+      : this.peopleService.createPerson(value);
 
     request.subscribe({
       next: (person) => {
@@ -104,9 +112,7 @@ export class PersonForm {
 
   fieldError(name: keyof typeof this.form.controls): string {
     const control = this.form.controls[name];
-    const key = control.hasError('email')
-      ? 'people.form.invalidEmail'
-      : 'people.form.required';
+    const key = control.hasError('email') ? 'people.form.invalidEmail' : 'people.form.required';
     return this.transloco.translate(key);
   }
 }

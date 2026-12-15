@@ -206,6 +206,7 @@
             "jobTitle": "Job title",
             "location": "Location",
             "employmentStatus": "Employment status",
+            "chooseEmploymentStatus": "Choose employment status",
             "active": "Active",
             "inactive": "Inactive",
             "required": "This field is required.",

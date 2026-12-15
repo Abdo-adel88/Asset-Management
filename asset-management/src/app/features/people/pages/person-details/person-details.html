@@ -1,0 +1,143 @@
+@if (loading()) {
+  <main class="details-page state" aria-live="polite">
+    <i class="pi pi-spin pi-spinner"></i>
+    <p>{{ 'people.details.loading' | transloco }}</p>
+  </main>
+} @else if (error()) {
+  <main class="details-page state">
+    <i class="pi pi-exclamation-circle"></i>
+    <h1>{{ error() | transloco }}</h1>
+    @if (error() === 'people.details.loadError') {
+      <p-button [label]="'common.retry' | transloco" icon="pi pi-refresh" (onClick)="retry()" />
+    }
+    <a routerLink="/people">{{ 'people.title' | transloco }}</a>
+  </main>
+} @else if (details(); as person) {
+  <main class="details-page">
+    <header class="details-header">
+      <div>
+        <a routerLink="/people" class="back-link">
+          <i class="pi pi-arrow-left" aria-hidden="true"></i>
+          {{ 'people.title' | transloco }}
+        </a>
+        <p class="eyebrow">{{ person.employeeId }}</p>
+        <h1>{{ person.name }}</h1>
+        <span class="status" [class]="person.employmentStatus">
+          {{ employmentStatusLabel(person.employmentStatus) }}
+        </span>
+      </div>
+      <p-button
+        [label]="'people.editPerson' | transloco"
+        icon="pi pi-pencil"
+        (onClick)="openEditDialog()"
+      />
+    </header>
+
+    <div class="details-grid">
+      <section class="detail-section">
+        <h2>{{ 'people.details.personalInformation' | transloco }}</h2>
+        <dl>
+          <div>
+            <dt>{{ 'people.employeeId' | transloco }}</dt>
+            <dd>{{ person.employeeId }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'people.name' | transloco }}</dt>
+            <dd>{{ person.name }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'people.email' | transloco }}</dt>
+            <dd>
+              <a [href]="'mailto:' + person.email">{{ person.email }}</a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="detail-section">
+        <h2>{{ 'people.details.employmentInformation' | transloco }}</h2>
+        <dl>
+          <div>
+            <dt>{{ 'people.department' | transloco }}</dt>
+            <dd>{{ person.department }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'people.jobTitle' | transloco }}</dt>
+            <dd>{{ person.jobTitle }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'people.location' | transloco }}</dt>
+            <dd>{{ person.location }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'people.status' | transloco }}</dt>
+            <dd>{{ employmentStatusLabel(person.employmentStatus) }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="detail-section assets-section">
+        <h2>
+          {{ 'people.details.assets' | transloco }}
+          <span class="asset-count">{{ person.assets.length }}</span>
+        </h2>
+        @if (person.assets.length === 0) {
+          <p class="empty-assets">{{ 'people.details.noAssets' | transloco }}</p>
+        } @else {
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ 'people.details.assetTag' | transloco }}</th>
+                  <th>{{ 'people.details.assetName' | transloco }}</th>
+                  <th>{{ 'people.details.category' | transloco }}</th>
+                  <th>{{ 'people.details.status' | transloco }}</th>
+                  <th>{{ 'people.details.condition' | transloco }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (asset of person.assets; track asset.id) {
+                  <tr>
+                    <td>
+                      <strong>{{ asset.assetTag }}</strong>
+                    </td>
+                    <td>
+                      <a class="asset-link" [routerLink]="['/assets', asset.id]">{{
+                        asset.name
+                      }}</a>
+                    </td>
+                    <td>{{ categoryLabel(asset.category) }}</td>
+                    <td>{{ statusLabel(asset.status) }}</td>
+                    <td>{{ conditionLabel(asset.condition) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    </div>
+  </main>
+
+  <p-dialog
+    [visible]="dialogVisible()"
+    (visibleChange)="dialogVisible.set($event)"
+    [header]="'people.editPerson' | transloco"
+    [modal]="true"
+    [dismissableMask]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [blockScroll]="true"
+    styleClass="person-dialog"
+    [breakpoints]="{ '960px': '92vw', '640px': 'calc(100vw - 16px)' }"
+  >
+    @if (dialogVisible()) {
+      <app-person-form
+        [person]="person"
+        (saved)="onPersonSaved($event)"
+        (cancelled)="dialogVisible.set(false)"
+      />
+    }
+  </p-dialog>
+}
