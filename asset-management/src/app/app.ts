@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { SelectModule } from 'primeng/select';
@@ -82,7 +82,7 @@ import { LocaleService } from './core/locale.service';
           </button>
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <span>{{ 'shell.operations' | transloco }}</span
-            ><i class="pi pi-angle-right"></i><strong>{{ 'shell.assets' | transloco }}</strong>
+            ><i class="pi pi-angle-right"></i><strong>{{ breadcrumbKey | transloco }}</strong>
           </nav>
           <div class="topbar-actions">
             <p-select
@@ -128,6 +128,7 @@ import { LocaleService } from './core/locale.service';
   `,
 })
 export class App {
+  private readonly router = inject(Router);
   private readonly theme = inject(ThemeService);
   readonly locale = inject(LocaleService);
   readonly mobileNavOpen = signal(false);
@@ -138,6 +139,10 @@ export class App {
     { labelKey: 'shell.themeDark', value: 'dark' },
     { labelKey: 'shell.themeSystem', value: 'system' },
   ];
+
+  get breadcrumbKey(): string {
+    return this.router.url.startsWith('/dashboard') ? 'shell.dashboard' : 'shell.assets';
+  }
 
   setTheme(value: ThemeMode): void {
     this.theme.setMode(value);
