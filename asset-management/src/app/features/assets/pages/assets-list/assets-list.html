@@ -1,0 +1,298 @@
+<main class="assets-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Nexa Solutions</p>
+      <h1>{{ 'assets.title' | transloco }}</h1>
+      <p>{{ 'assets.description' | transloco }}</p>
+    </div>
+    <p-button
+      [label]="'assets.addAsset' | transloco"
+      icon="pi pi-plus"
+      (onClick)="openCreateDialog()"
+    />
+  </header>
+
+  <section class="summary-grid" [attr.aria-label]="'assets.title' | transloco">
+    <button
+      class="summary-card"
+      [class.active]="filters().statuses.length === 0"
+      (click)="applyStatus(null)"
+    >
+      <span class="summary-icon total"><i class="pi pi-box"></i></span>
+      <span
+        ><strong>{{ summary().total }}</strong
+        ><small>{{ 'assets.total' | transloco }}</small></span
+      >
+    </button>
+    <button
+      class="summary-card"
+      [class.active]="filters().statuses.includes('available')"
+      (click)="applyStatus('available')"
+    >
+      <span class="summary-icon available"><i class="pi pi-check-circle"></i></span>
+      <span
+        ><strong>{{ summary().available }}</strong
+        ><small>{{ 'assets.available' | transloco }}</small></span
+      >
+    </button>
+    <button
+      class="summary-card"
+      [class.active]="filters().statuses.includes('assigned')"
+      (click)="applyStatus('assigned')"
+    >
+      <span class="summary-icon assigned"><i class="pi pi-user"></i></span>
+      <span
+        ><strong>{{ summary().assigned }}</strong
+        ><small>{{ 'assets.assigned' | transloco }}</small></span
+      >
+    </button>
+    <button
+      class="summary-card"
+      [class.active]="filters().statuses.includes('maintenance')"
+      (click)="applyStatus('maintenance')"
+    >
+      <span class="summary-icon maintenance"><i class="pi pi-wrench"></i></span>
+      <span
+        ><strong>{{ summary().maintenance }}</strong
+        ><small>{{ 'assets.maintenance' | transloco }}</small></span
+      >
+    </button>
+    <button
+      class="summary-card"
+      [class.active]="filters().statuses.includes('retired')"
+      (click)="applyStatus('retired')"
+    >
+      <span class="summary-icon retired" aria-hidden="true"><i class="pi pi-ban"></i></span>
+      <span
+        ><strong>{{ summary().retired }}</strong
+        ><small>{{ 'assets.retired' | transloco }}</small></span
+      >
+    </button>
+  </section>
+
+  <section class="inventory-panel">
+    <div class="toolbar">
+      <span class="search-box">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="search"
+          [ngModel]="search()"
+          (ngModelChange)="onSearch($event)"
+          [placeholder]="'assets.searchPlaceholder' | transloco"
+        />
+        @if (search()) {
+          <button
+            type="button"
+            class="clear-search"
+            [attr.aria-label]="'common.clear' | transloco"
+            (click)="clearSearch()"
+          >
+            <i class="pi pi-times"></i>
+          </button>
+        }
+      </span>
+
+      <div class="filter-row">
+        <p-multiselect
+          [options]="categoryOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="filters().categories"
+          (onChange)="onFilterChange()"
+          [placeholder]="'assets.category' | transloco"
+        />
+        <p-multiselect
+          [options]="statusOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="filters().statuses"
+          (onChange)="onFilterChange()"
+          [placeholder]="'assets.status' | transloco"
+        />
+        <p-multiselect
+          [options]="criticalityOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="filters().criticalities"
+          (onChange)="onFilterChange()"
+          [placeholder]="'assets.criticality' | transloco"
+        />
+        <p-multiselect
+          [options]="locationOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="filters().locations"
+          (onChange)="onFilterChange()"
+          [placeholder]="'assets.location' | transloco"
+        />
+        <p-multiselect
+          [options]="departmentOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="filters().departments"
+          (onChange)="onFilterChange()"
+          [placeholder]="'assets.department' | transloco"
+        />
+        <p-multiselect
+          [options]="conditionOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="filters().conditions"
+          (onChange)="onFilterChange()"
+          [placeholder]="'assets.condition' | transloco"
+        />
+        @if (activeFilterCount() || search()) {
+          <button type="button" class="clear-all" (click)="clearFilters()">
+            {{ 'assets.clearFilters' | transloco }}
+          </button>
+        }
+      </div>
+
+      <div class="sort-row">
+        <p-select
+          [options]="sortOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="sortField()"
+          (ngModelChange)="onSortFieldChange($event)"
+        />
+        <p-button
+          [icon]="sortOrder() === 'asc' ? 'pi pi-sort-alpha-down' : 'pi pi-sort-alpha-up'"
+          severity="secondary"
+          [text]="true"
+          (onClick)="toggleSortOrder()"
+          [ariaLabel]="
+            sortOrder() === 'asc'
+              ? ('assets.sortDescending' | transloco)
+              : ('assets.sortAscending' | transloco)
+          "
+        />
+        <span class="result-count">{{ 'assets.results' | transloco: { count: total() } }}</span>
+      </div>
+    </div>
+
+    @if (error()) {
+      <div class="state state-error">
+        <i class="pi pi-exclamation-circle"></i>
+        <h2>{{ error() }}</h2>
+        <p-button [label]="'common.retry' | transloco" icon="pi pi-refresh" (onClick)="retry()" />
+      </div>
+    } @else if (!loading() && total() === 0) {
+      <div class="state">
+        <i class="pi pi-search"></i>
+        <h2>{{ 'assets.noResultsTitle' | transloco }}</h2>
+        <p>{{ 'assets.noResultsDescription' | transloco }}</p>
+        <p-button
+          [label]="'assets.clearFilters' | transloco"
+          severity="secondary"
+          (onClick)="clearFilters()"
+        />
+      </div>
+    } @else {
+      <p-table
+        [value]="assets()"
+        [loading]="loading()"
+        dataKey="id"
+        [tableStyle]="{ 'min-width': '1180px' }"
+      >
+        <ng-template #header>
+          <tr>
+            <th>{{ 'assets.assetTag' | transloco }}</th>
+            <th>{{ 'assets.assetName' | transloco }}</th>
+            <th>{{ 'assets.category' | transloco }}</th>
+            <th>{{ 'assets.serialNumber' | transloco }}</th>
+            <th>{{ 'assets.assignedTo' | transloco }}</th>
+            <th>{{ 'assets.location' | transloco }}</th>
+            <th>{{ 'assets.criticality' | transloco }}</th>
+            <th>{{ 'assets.status' | transloco }}</th>
+            <th>{{ 'assets.condition' | transloco }}</th>
+            <th>{{ 'assets.warrantyExpiry' | transloco }}</th>
+            <th>{{ 'assets.actions' | transloco }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-asset>
+          <tr [routerLink]="[asset.id]" class="asset-row">
+            <td>
+              <strong>{{ asset.assetTag }}</strong>
+            </td>
+            <td>
+              <div class="asset-name">
+                <span>{{ asset.name }}</span><small
+                  >{{ asset.manufacturer }} {{ asset.model || '' }}</small
+                >
+              </div>
+            </td>
+            <td>{{ categoryLabel(asset.category) }}</td>
+            <td>
+              <code>{{ asset.serialNumber }}</code>
+            </td>
+            <td>{{ asset.assignedTo?.name || ('common.unassigned' | transloco) }}</td>
+            <td>{{ asset.location }}</td>
+            <td>
+              <span class="criticality" [class]="asset.criticality">{{
+                criticalityLabel(asset.criticality)
+              }}</span>
+            </td>
+            <td>
+              <p-tag
+                [value]="statusLabel(asset.status)"
+                [severity]="statusSeverity(asset.status)"
+              />
+            </td>
+            <td>{{ conditionLabel(asset.condition) }}</td>
+            <td>
+              {{
+                asset.warrantyExpiry
+                  ? (asset.warrantyExpiry | date: 'mediumDate' : undefined : locale.locale())
+                  : ('common.notSet' | transloco)
+              }}
+            </td>
+            <td (click)="$event.stopPropagation()">
+              <p-button
+                icon="pi pi-pencil"
+                severity="secondary"
+                [text]="true"
+                [ariaLabel]="('assets.editAsset' | transloco) + ' ' + asset.name"
+                (onClick)="openEditDialog(asset)"
+              />
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+      @if (total() > pageSize()) {
+        <p-paginator
+          [first]="(page() - 1) * pageSize()"
+          [rows]="pageSize()"
+          [totalRecords]="total()"
+          [rowsPerPageOptions]="[10, 25, 50]"
+          (onPageChange)="onPageChange($event)"
+        />
+      }
+    }
+  </section>
+</main>
+
+<p-dialog
+  [visible]="dialogVisible()"
+  (visibleChange)="onDialogVisibleChange($event)"
+  [header]="dialogAsset() ? ('assets.editAsset' | transloco) : ('assets.addAsset' | transloco)"
+  [modal]="true"
+  [dismissableMask]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [blockScroll]="true"
+  styleClass="asset-dialog"
+  [breakpoints]="{ '960px': '92vw', '640px': 'calc(100vw - 16px)' }"
+>
+  @if (dialogVisible()) {
+    <app-asset-form
+      [asset]="dialogAsset()"
+      [dialogMode]="true"
+      (saved)="onAssetSaved()"
+      (cancelled)="dialogVisible.set(false)"
+    />
+  }
+</p-dialog>

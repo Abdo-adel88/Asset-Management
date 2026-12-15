@@ -1,0 +1,187 @@
+@if (loading()) {
+  <main class="details-page state">
+    <i class="pi pi-spin pi-spinner"></i>
+    <p>{{ 'details.loading' | transloco }}</p>
+  </main>
+} @else if (error()) {
+  <main class="details-page state">
+    <i class="pi pi-exclamation-circle"></i>
+    <h1>{{ error() }}</h1>
+    <p-button [label]="'common.retry' | transloco" icon="pi pi-refresh" (onClick)="retry()" /><a
+      routerLink="/assets"
+      >{{ 'details.back' | transloco }}</a
+    >
+  </main>
+} @else if (asset(); as asset) {
+  <main class="details-page">
+    <header class="details-header">
+      <div>
+        <a routerLink="/assets" class="back-link"
+          ><i class="pi pi-arrow-left"></i> {{ 'details.back' | transloco }}</a
+        >
+        <p class="eyebrow">{{ asset.assetTag }}</p>
+        <h1>{{ asset.name }}</h1>
+        <div class="header-tags">
+          <p-tag [value]="statusLabel(asset.status)" [severity]="statusSeverity(asset.status)" />
+          <span class="criticality" [class]="asset.criticality">{{
+            criticalityLabel(asset.criticality)
+          }}</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        @if (asset.status === 'maintenance') {
+          <p-button
+            [label]="'details.markAvailable' | transloco"
+            icon="pi pi-check"
+            severity="secondary"
+            (onClick)="setStatus('available')"
+          />
+        } @else if (asset.status !== 'retired') {
+          <p-button
+            [label]="'details.sendMaintenance' | transloco"
+            icon="pi pi-wrench"
+            severity="secondary"
+            (onClick)="setStatus('maintenance')"
+          />
+        }
+        <p-button
+          [label]="'details.edit' | transloco"
+          icon="pi pi-pencil"
+          (onClick)="openEditDialog()"
+        />
+      </div>
+    </header>
+
+    @if (feedback()) {
+      <div class="feedback"><i class="pi pi-info-circle"></i>{{ feedback() }}</div>
+    }
+
+    <div class="details-grid">
+      <section class="detail-section">
+        <h2>{{ 'details.general' | transloco }}</h2>
+        <dl>
+          <div>
+            <dt>{{ 'assets.assetName' | transloco }}</dt>
+            <dd>{{ asset.name }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'assets.assetTag' | transloco }}</dt>
+            <dd>{{ asset.assetTag }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'assets.category' | transloco }}</dt>
+            <dd>{{ categoryLabel(asset.category) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'assetForm.manufacturer' | transloco }}</dt>
+            <dd>{{ asset.manufacturer }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'assetForm.model' | transloco }}</dt>
+            <dd>{{ asset.model || ('common.notSet' | transloco) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'assets.serialNumber' | transloco }}</dt>
+            <dd>{{ asset.serialNumber }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="detail-section">
+        <h2>{{ 'details.ownership' | transloco }}</h2>
+        <dl>
+          <div>
+            <dt>{{ 'assets.assignedTo' | transloco }}</dt>
+            <dd>{{ asset.assignedTo?.name || ('common.unassigned' | transloco) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'assets.department' | transloco }}</dt>
+            <dd>{{ asset.department || ('common.notSet' | transloco) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'assets.location' | transloco }}</dt>
+            <dd>{{ asset.location }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'assets.condition' | transloco }}</dt>
+            <dd>{{ conditionLabel(asset.condition) }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="detail-section">
+        <h2>{{ 'details.financial' | transloco }}</h2>
+        <dl>
+          <div>
+            <dt>{{ 'assets.purchaseDate' | transloco }}</dt>
+            <dd>{{ asset.purchaseDate | date: 'mediumDate' : undefined : locale.locale() }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'assetForm.purchaseCost' | transloco }}</dt>
+            <dd>
+              {{
+                asset.purchaseCost
+                  ? (asset.purchaseCost | currency: 'USD' : 'symbol' : '1.0-0')
+                  : ('common.notSet' | transloco)
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'assets.warrantyExpiry' | transloco }}</dt>
+            <dd>
+              {{
+                asset.warrantyExpiry
+                  ? (asset.warrantyExpiry | date: 'mediumDate' : undefined : locale.locale())
+                  : ('common.notSet' | transloco)
+              }}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="detail-section">
+        <h2>{{ 'details.lifecycle' | transloco }}</h2>
+        <div class="timeline">
+          <div>
+            <span>{{ 'details.created' | transloco }}</span><strong>{{
+              asset.createdAt | date: 'mediumDate' : undefined : locale.locale()
+            }}</strong>
+          </div>
+          <div>
+            <span>{{ 'details.purchased' | transloco }}</span><strong>{{
+              asset.purchaseDate | date: 'mediumDate' : undefined : locale.locale()
+            }}</strong>
+          </div>
+          <div>
+            <span>{{ 'details.updated' | transloco }}</span><strong>{{
+              asset.updatedAt | date: 'mediumDate' : undefined : locale.locale()
+            }}</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <p-dialog
+    [visible]="dialogVisible()"
+    (visibleChange)="dialogVisible.set($event)"
+    [header]="'details.edit' | transloco"
+    [modal]="true"
+    [dismissableMask]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [blockScroll]="true"
+    styleClass="asset-dialog"
+    [breakpoints]="{ '960px': '92vw', '640px': 'calc(100vw - 16px)' }"
+  >
+    @if (dialogVisible()) {
+      <app-asset-form
+        [asset]="asset"
+        [dialogMode]="true"
+        (saved)="onAssetSaved($event)"
+        (cancelled)="dialogVisible.set(false)"
+      />
+    }
+  </p-dialog>
+}

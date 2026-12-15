@@ -1,0 +1,183 @@
+<main class="form-page" [class.dialog-mode]="dialogMode()">
+  @if (!dialogMode()) {
+    <header class="form-header">
+      <div>
+        <a routerLink="/assets" class="back-link"
+          ><i class="pi pi-arrow-left"></i> {{ 'details.back' | transloco }}</a
+        >
+        <p class="eyebrow">{{ 'shell.product' | transloco }}</p>
+        <h1>
+          {{
+            editingId()
+              ? ('assetForm.titleEdit' | transloco)
+              : ('assetForm.titleCreate' | transloco)
+          }}
+        </h1>
+      </div>
+    </header>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="asset-form">
+    @if (error()) {
+      <div class="form-alert error"><i class="pi pi-exclamation-circle"></i>{{ error() }}</div>
+    }
+    @if (success()) {
+      <div class="form-alert success"><i class="pi pi-check-circle"></i>{{ success() }}</div>
+    }
+
+    <section class="form-section">
+      <h2>{{ 'assetForm.general' | transloco }}</h2>
+      <div class="form-grid">
+        <label
+          ><span>{{ 'assets.assetName' | transloco }} *</span
+          ><input pInputText formControlName="name" [class.invalid]="fieldInvalid('name')"
+        /></label>
+        <label
+          ><span>{{ 'assets.assetTag' | transloco }} *</span
+          ><input pInputText formControlName="assetTag" [class.invalid]="fieldInvalid('assetTag')"
+        /></label>
+        <label
+          ><span>{{ 'assets.category' | transloco }} *</span
+          ><p-select
+            formControlName="category"
+            [options]="categories"
+            [style]="{ width: '100%' }"
+            [ariaLabel]="'assets.category' | transloco"
+          >
+            <ng-template #selectedItem let-category>
+              {{ categoryLabel(category) }}
+            </ng-template>
+            <ng-template #item let-category>
+              {{ categoryLabel(category) }}
+            </ng-template>
+          </p-select></label
+        >
+        <label
+          ><span>{{ 'assetForm.manufacturer' | transloco }} *</span
+          ><input
+            pInputText
+            formControlName="manufacturer"
+            [class.invalid]="fieldInvalid('manufacturer')"
+        /></label>
+        <label
+          ><span>{{ 'assetForm.model' | transloco }}</span
+          ><input pInputText formControlName="model"
+        /></label>
+        <label
+          ><span>{{ 'assets.serialNumber' | transloco }} *</span
+          ><input
+            pInputText
+            formControlName="serialNumber"
+            [class.invalid]="fieldInvalid('serialNumber')"
+        /></label>
+        <label class="wide"
+          ><span>{{ 'assetForm.description' | transloco }}</span
+          ><textarea formControlName="description" rows="3"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h2>{{ 'assetForm.lifecycle' | transloco }}</h2>
+      <div class="form-grid">
+        <label
+          ><span>{{ 'assets.status' | transloco }} *</span
+          ><p-select
+            formControlName="status"
+            [options]="statuses"
+            [style]="{ width: '100%' }"
+            [ariaLabel]="'assets.status' | transloco"
+          >
+            <ng-template #selectedItem let-status>{{ statusLabel(status) }}</ng-template>
+            <ng-template #item let-status>{{ statusLabel(status) }}</ng-template>
+          </p-select></label
+        >
+        <label
+          ><span>{{ 'assets.condition' | transloco }} *</span
+          ><p-select
+            formControlName="condition"
+            [options]="conditions"
+            [style]="{ width: '100%' }"
+            [ariaLabel]="'assets.condition' | transloco"
+          >
+            <ng-template #selectedItem let-condition>{{ conditionLabel(condition) }}</ng-template>
+            <ng-template #item let-condition>{{ conditionLabel(condition) }}</ng-template>
+          </p-select></label
+        >
+        <label
+          ><span>{{ 'assets.criticality' | transloco }} *</span
+          ><p-select
+            formControlName="criticality"
+            [options]="criticalities"
+            [style]="{ width: '100%' }"
+            [ariaLabel]="'assets.criticality' | transloco"
+          >
+            <ng-template #selectedItem let-criticality>{{
+              criticalityLabel(criticality)
+            }}</ng-template>
+            <ng-template #item let-criticality>{{ criticalityLabel(criticality) }}</ng-template>
+          </p-select></label
+        >
+        <label
+          ><span>{{ 'assets.location' | transloco }} *</span
+          ><p-select
+            formControlName="location"
+            [options]="locations"
+            [style]="{ width: '100%' }"
+            [ariaLabel]="'assets.location' | transloco"
+        /></label>
+        <label
+          ><span>{{ 'assets.department' | transloco }}</span
+          ><input pInputText formControlName="department"
+        /></label>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h2>{{ 'assetForm.financial' | transloco }}</h2>
+      <div class="form-grid">
+        <label
+          ><span>{{ 'assets.purchaseDate' | transloco }} *</span
+          ><input
+            type="date"
+            formControlName="purchaseDate"
+            [class.invalid]="fieldInvalid('purchaseDate')"
+        /></label>
+        <label
+          ><span>{{ 'assetForm.purchaseCost' | transloco }}</span
+          ><input type="number" formControlName="purchaseCost" min="0"
+        /></label>
+        <label
+          ><span>{{ 'assetForm.warrantyExpiry' | transloco }}</span
+          ><input type="date" formControlName="warrantyExpiry"
+        /></label>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      @if (dialogMode()) {
+        <p-button
+          [label]="'common.cancel' | transloco"
+          severity="secondary"
+          [text]="true"
+          (onClick)="cancelled.emit()"
+        />
+      } @else {
+        <p-button
+          [label]="'common.cancel' | transloco"
+          severity="secondary"
+          [text]="true"
+          routerLink="/assets"
+        />
+      }
+      <p-button
+        [label]="
+          editingId() ? ('assetForm.saveChanges' | transloco) : ('assetForm.create' | transloco)
+        "
+        icon="pi pi-check"
+        type="submit"
+        [loading]="loading()"
+      />
+    </div>
+  </form>
+</main>
