@@ -39,6 +39,10 @@ export class Dashboard {
     return new Intl.NumberFormat(this.locale.locale()).format(value);
   }
 
+  distributionBarWidth(value: number): number {
+    return Math.min(100, Math.max(0, value));
+  }
+
   statusGradient(overview: DashboardOverview): string {
     const segments = [
       { value: overview.inUse, color: '#3e6c82' },

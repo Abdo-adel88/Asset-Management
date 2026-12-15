@@ -332,23 +332,6 @@
 .legend-maintenance { background: var(--warning); }
 .legend-out { background: var(--danger); }
 
-.distribution-row {
-  grid-template-columns: minmax(70px, 1fr) minmax(56px, 100px) 36px 48px;
-}
-
-.distribution-bar {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--surface-muted);
-  overflow: hidden;
-}
-
-.distribution-bar span {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--brand-primary);
-}
 
 .utilization-panel > p {
   margin: 12px 16px 0;
@@ -391,9 +374,9 @@
 .distribution-row {
   min-height: 56px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 36px 48px;
+  grid-template-columns: minmax(90px, 1fr) minmax(64px, 120px) 32px 48px;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 8px 16px;
   border-bottom: 1px solid var(--border);
   color: var(--text-primary);
@@ -415,6 +398,20 @@
 
 .distribution-row small {
   color: var(--text-tertiary);
+}
+
+.distribution-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.distribution-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--brand-primary);
 }
 
 .dashboard-state {

@@ -14,6 +14,32 @@ class DashboardTestTranslocoLoader implements TranslocoLoader {
 }
 
 describe('Dashboard', () => {
+  it('clamps distribution bar widths to valid percentages', () => {
+    const locale = signal<'en' | 'ar'>('en');
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: LocaleService, useValue: { locale } },
+        { provide: DashboardService, useValue: { getDashboard: () => NEVER } },
+        provideTransloco({
+          config: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+            fallbackLang: 'en',
+            reRenderOnLangChange: true,
+            prodMode: true,
+          },
+          loader: DashboardTestTranslocoLoader,
+        }),
+      ],
+    });
+
+    const dashboard = TestBed.createComponent(Dashboard).componentInstance;
+    expect(dashboard.distributionBarWidth(-10)).toBe(0);
+    expect(dashboard.distributionBarWidth(43)).toBe(43);
+    expect(dashboard.distributionBarWidth(120)).toBe(100);
+  });
+
   it('builds a status donut gradient from the dashboard totals', () => {
     const locale = signal<'en' | 'ar'>('en');
     TestBed.configureTestingModule({
