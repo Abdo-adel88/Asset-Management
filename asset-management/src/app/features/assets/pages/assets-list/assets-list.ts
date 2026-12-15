@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
@@ -46,6 +46,8 @@ import {
 export class AssetsList {
   private readonly dataSource = inject(ASSET_DATA_SOURCE);
   private readonly transloco = inject(TranslocoService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   readonly locale = inject(LocaleService);
 
   readonly summary = signal<AssetSummary>({
@@ -116,7 +118,32 @@ export class AssetsList {
     this.transloco.langChanges$.subscribe(() => this.buildTranslatedOptions());
     setTimeout(() => this.buildTranslatedOptions(), 0);
     this.loadSummary();
-    this.loadAssets();
+    this.route.queryParamMap.subscribe((params) => {
+      const statuses = params.getAll('status');
+      const categories = params.getAll('category');
+      const locations = params.getAll('location');
+      const departments = params.getAll('department');
+
+      this.filters.update((value) => ({
+        ...value,
+        statuses: statuses.flatMap((value) =>
+          value.split(',').filter((status): status is AssetStatus =>
+            this.statusValues.includes(status as AssetStatus),
+          ),
+        ),
+        categories,
+        locations,
+        departments,
+      }));
+
+      if (params.get('add') === 'true') {
+        this.dialogAsset.set(null);
+        this.dialogVisible.set(true);
+      }
+
+      this.page.set(1);
+      this.loadAssets();
+    });
   }
 
   openCreateDialog(): void {
@@ -161,7 +188,12 @@ export class AssetsList {
     this.filters.set(this.emptyFilters());
     this.search.set('');
     this.page.set(1);
-    this.loadAssets();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {},
+    }).then((navigated) => {
+      if (!navigated) this.loadAssets();
+    });
   }
 
   applyStatus(status: AssetStatus | null): void {
