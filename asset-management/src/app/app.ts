@@ -39,9 +39,14 @@ import { LocaleService } from './core/locale.service';
           >
             <i class="pi pi-chart-bar"></i><span>{{ 'shell.dashboard' | transloco }}</span>
           </a>
-          <a href="#"
-            ><i class="pi pi-users"></i><span>{{ 'shell.people' | transloco }}</span></a
+          <a
+            routerLink="/people"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: false }"
+            (click)="closeMobileNav()"
           >
+            <i class="pi pi-users"></i><span>{{ 'shell.people' | transloco }}</span>
+          </a>
           <a href="#"
             ><i class="pi pi-building"></i><span>{{ 'shell.locations' | transloco }}</span></a
           >
@@ -141,7 +146,9 @@ export class App {
   ];
 
   get breadcrumbKey(): string {
-    return this.router.url.startsWith('/dashboard') ? 'shell.dashboard' : 'shell.assets';
+    if (this.router.url.startsWith('/dashboard')) return 'shell.dashboard';
+    if (this.router.url.startsWith('/people')) return 'shell.people';
+    return 'shell.assets';
   }
 
   setTheme(value: ThemeMode): void {

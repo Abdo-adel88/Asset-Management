@@ -1,0 +1,231 @@
+<main class="people-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ 'shell.product' | transloco }}</p>
+      <h1>{{ 'people.title' | transloco }}</h1>
+      <p>{{ 'people.description' | transloco }}</p>
+    </div>
+    <p-button
+      [label]="'people.addPerson' | transloco"
+      icon="pi pi-plus"
+      (onClick)="openCreateDialog()"
+    />
+  </header>
+
+  @if (directory(); as data) {
+    <section class="summary-grid" [attr.aria-label]="'people.title' | transloco">
+      <article class="summary-card">
+        <span class="summary-icon total"><i class="pi pi-users"></i></span>
+        <span
+          ><strong>{{ data.summary.total }}</strong
+          ><small>{{ 'people.totalPeople' | transloco }}</small></span
+        >
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon assigned"><i class="pi pi-user-check"></i></span>
+        <span
+          ><strong>{{ data.summary.withAssignedAssets }}</strong
+          ><small>{{ 'people.withAssets' | transloco }}</small></span
+        >
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon unassigned"><i class="pi pi-user-minus"></i></span>
+        <span
+          ><strong>{{ data.summary.withoutAssignedAssets }}</strong
+          ><small>{{ 'people.withoutAssets' | transloco }}</small></span
+        >
+      </article>
+    </section>
+  }
+
+  <section class="directory-panel">
+    <div class="toolbar">
+      <span class="search-box">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          pInputText
+          type="search"
+          [ngModel]="query().search"
+          (ngModelChange)="onSearch($event)"
+          [placeholder]="'people.searchPlaceholder' | transloco"
+          [attr.aria-label]="'people.searchPlaceholder' | transloco"
+        />
+      </span>
+      <div class="filter-row">
+        <p-multiselect
+          [options]="departmentOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="query().departments"
+          (ngModelChange)="onDepartmentsChange($event)"
+          [placeholder]="'people.department' | transloco"
+          [ariaLabel]="'people.department' | transloco"
+        />
+        <p-multiselect
+          [options]="locationOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="query().locations"
+          (ngModelChange)="onLocationsChange($event)"
+          [placeholder]="'people.location' | transloco"
+          [ariaLabel]="'people.location' | transloco"
+        />
+        <p-multiselect
+          [options]="employmentStatusOptions"
+          optionLabel="labelKey"
+          optionValue="value"
+          [ngModel]="query().employmentStatuses"
+          (ngModelChange)="onEmploymentStatusesChange($event)"
+          [placeholder]="'people.employmentStatus' | transloco"
+          [ariaLabel]="'people.employmentStatus' | transloco"
+        >
+          <ng-template #item let-option>{{ option.labelKey | transloco }}</ng-template>
+          <ng-template #selectedItems let-options>
+            @for (option of options; track option.value) {
+              <span>{{ option.labelKey | transloco }}</span>
+            }
+          </ng-template>
+        </p-multiselect>
+        <p-select
+          [options]="assignedAssetOptions"
+          optionLabel="labelKey"
+          optionValue="value"
+          [ngModel]="query().hasAssignedAssets"
+          (ngModelChange)="onHasAssignedAssetsChange($event)"
+          [ariaLabel]="'people.assignedAssets' | transloco"
+        >
+          <ng-template #selectedItem let-option>{{ option.labelKey | transloco }}</ng-template>
+          <ng-template #item let-option>{{ option.labelKey | transloco }}</ng-template>
+        </p-select>
+        @if (
+          query().search ||
+          query().departments.length ||
+          query().locations.length ||
+          query().employmentStatuses.length ||
+          query().hasAssignedAssets !== 'all'
+        ) {
+          <button type="button" class="clear-filters" (click)="clearFilters()">
+            {{ 'people.clearFilters' | transloco }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (error()) {
+      <div class="state state-error" role="alert">
+        <i class="pi pi-exclamation-circle"></i>
+        <h2>{{ error() | transloco }}</h2>
+        <p-button [label]="'common.retry' | transloco" icon="pi pi-refresh" (onClick)="retry()" />
+      </div>
+    } @else if (loading()) {
+      <div class="state" aria-live="polite">
+        <i class="pi pi-spin pi-spinner"></i>
+        <p>{{ 'people.loading' | transloco }}</p>
+      </div>
+    } @else if (directory(); as data) {
+      @if (data.summary.total === 0) {
+        <div class="state">
+          <i class="pi pi-users"></i>
+          <h2>{{ 'people.emptyTitle' | transloco }}</h2>
+          <p>{{ 'people.emptyDescription' | transloco }}</p>
+          <p-button
+            [label]="'people.addPerson' | transloco"
+            icon="pi pi-plus"
+            (onClick)="openCreateDialog()"
+          />
+        </div>
+      } @else if (data.people.length === 0) {
+        <div class="state">
+          <i class="pi pi-search"></i>
+          <h2>{{ 'people.noResultsTitle' | transloco }}</h2>
+          <p>{{ 'people.noResultsDescription' | transloco }}</p>
+          <p-button
+            [label]="'people.clearFilters' | transloco"
+            severity="secondary"
+            (onClick)="clearFilters()"
+          />
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ 'people.employeeId' | transloco }}</th>
+                <th>{{ 'people.name' | transloco }}</th>
+                <th>{{ 'people.email' | transloco }}</th>
+                <th>{{ 'people.department' | transloco }}</th>
+                <th>{{ 'people.jobTitle' | transloco }}</th>
+                <th>{{ 'people.location' | transloco }}</th>
+                <th>{{ 'people.status' | transloco }}</th>
+                <th>{{ 'people.assetCount' | transloco }}</th>
+                <th>{{ 'people.assetValue' | transloco }}</th>
+                <th>{{ 'people.actions' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (person of data.people; track person.id) {
+                <tr>
+                  <td>
+                    <strong>{{ person.employeeId }}</strong>
+                  </td>
+                  <td>
+                    <a class="person-link" [routerLink]="['/people', person.id]">
+                      {{ person.name }}
+                    </a>
+                  </td>
+                  <td>{{ person.email }}</td>
+                  <td>{{ person.department }}</td>
+                  <td>{{ person.jobTitle }}</td>
+                  <td>{{ person.location }}</td>
+                  <td>
+                    <span class="status" [class]="person.employmentStatus">
+                      {{ statusLabel(person.employmentStatus) }}
+                    </span>
+                  </td>
+                  <td>{{ person.assignedAssetsCount }}</td>
+                  <td>
+                    {{ person.recordedAssetValue | number: '1.0-0' : locale.locale() }}
+                    @if (person.hasPartialAssetValue) {
+                      <small class="partial-value">{{ 'people.partialValue' | transloco }}</small>
+                    }
+                  </td>
+                  <td>
+                    <p-button
+                      [label]="'common.edit' | transloco"
+                      icon="pi pi-pencil"
+                      severity="secondary"
+                      [text]="true"
+                      (onClick)="openEditDialog(person)"
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+
+  <p-dialog
+    [visible]="dialogVisible()"
+    (visibleChange)="dialogVisible.set($event)"
+    [header]="(dialogPerson() ? 'people.editPerson' : 'people.addPerson') | transloco"
+    [modal]="true"
+    [dismissableMask]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [blockScroll]="true"
+    styleClass="person-dialog"
+    [breakpoints]="{ '960px': '92vw', '640px': 'calc(100vw - 16px)' }"
+  >
+    @if (dialogVisible()) {
+      <app-person-form
+        [person]="dialogPerson()"
+        (saved)="onPersonSaved($event)"
+        (cancelled)="dialogVisible.set(false)"
+      />
+    }
+  </p-dialog>
+</main>
