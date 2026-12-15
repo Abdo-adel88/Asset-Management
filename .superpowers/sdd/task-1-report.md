@@ -78,3 +78,17 @@ Application bundle generation complete. [3.350 seconds] - 2026-12-15T12:28:03.20
 ```
 
 - Result: `Test Files 1 passed (1)` and `Tests 1 passed (1)`.
+
+## Combined Precedence Test
+
+- Added a distinct `available` fixture with no `assignedTo` and warranty expiry `2027-01-15`, within 90 days of the `2026-12-15` reference date.
+- Kept a separate available/unassigned fixture to preserve the `unassigned` reason; moved the other warranty fixture outside the 90-day window.
+- Asserted the exact ordered reasons remain `['lost', 'maintenance', 'damaged', 'warranty', 'unassigned']`, and the combined fixture appears once with reason `warranty`.
+- Preserved overview, utilization, and location-distribution assertions, updating overview/utilization values for the added fixture.
+- Ran from `asset-management`:
+
+```text
+.\node_modules\.bin\ng.cmd test --watch=false --include="src/app/features/dashboard/services/dashboard.service.spec.ts"
+```
+
+- Result: `Test Files 1 passed (1)` and `Tests 1 passed (1)`.
