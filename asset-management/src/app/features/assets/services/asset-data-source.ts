@@ -10,5 +10,6 @@ export interface AssetDataSource {
   getSummary(): Observable<AssetSummary>;
   createAsset(asset: Omit<Asset, 'id' | 'createdAt' | 'updatedAt'>): Observable<Asset>;
   updateAsset(id: string, changes: Partial<Asset>): Observable<Asset>;
+  updateAssignedPersonName(personId: string, name: string): Observable<number>;
   isAssetTagAvailable(assetTag: string, excludedId?: string): Observable<boolean>;
 }

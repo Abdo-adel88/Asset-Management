@@ -280,6 +280,24 @@ export class MockAssetDataSource implements AssetDataSource {
     return of(updated).pipe(delay(220));
   }
 
+  updateAssignedPersonName(personId: string, name: string): Observable<number> {
+    let count = 0;
+    const updatedAt = new Date().toISOString();
+
+    this.assets = this.assets.map((asset) => {
+      if (asset.assignedTo?.id !== personId) return asset;
+
+      count++;
+      return {
+        ...asset,
+        assignedTo: { ...asset.assignedTo, name },
+        updatedAt,
+      };
+    });
+
+    return of(count).pipe(delay(220));
+  }
+
   isAssetTagAvailable(assetTag: string, excludedId?: string): Observable<boolean> {
     return of(this.isAssetTagAvailableSync(assetTag, excludedId));
   }
