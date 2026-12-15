@@ -19,11 +19,7 @@
     <div class="dashboard-state state-error" role="alert">
       <i class="pi pi-exclamation-circle"></i>
       <h2>{{ 'dashboard.loadError' | transloco }}</h2>
-      <p-button
-        [label]="'dashboard.retry' | transloco"
-        icon="pi pi-refresh"
-        (onClick)="load()"
-      />
+      <p-button [label]="'dashboard.retry' | transloco" icon="pi pi-refresh" (onClick)="load()" />
     </div>
   } @else if (view(); as data) {
     @if (data.overview.total === 0) {
@@ -36,21 +32,21 @@
         <a class="overview-card" [routerLink]="['/assets']">
           <span class="overview-icon total"><i class="pi pi-box"></i></span>
           <span>
-            <strong>{{ data.overview.total }}</strong>
+            <strong>{{ formatCount(data.overview.total) }}</strong>
             <small>{{ 'dashboard.total' | transloco }}</small>
           </span>
         </a>
         <a class="overview-card" [routerLink]="['/assets']" [queryParams]="{ status: 'assigned' }">
           <span class="overview-icon assigned"><i class="pi pi-user"></i></span>
           <span>
-            <strong>{{ data.overview.inUse }}</strong>
+            <strong>{{ formatCount(data.overview.inUse) }}</strong>
             <small>{{ 'dashboard.inUse' | transloco }}</small>
           </span>
         </a>
         <a class="overview-card" [routerLink]="['/assets']" [queryParams]="{ status: 'available' }">
           <span class="overview-icon available"><i class="pi pi-check-circle"></i></span>
           <span>
-            <strong>{{ data.overview.available }}</strong>
+            <strong>{{ formatCount(data.overview.available) }}</strong>
             <small>{{ 'dashboard.available' | transloco }}</small>
           </span>
         </a>
@@ -61,7 +57,7 @@
         >
           <span class="overview-icon maintenance"><i class="pi pi-wrench"></i></span>
           <span>
-            <strong>{{ data.overview.maintenance }}</strong>
+            <strong>{{ formatCount(data.overview.maintenance) }}</strong>
             <small>{{ 'dashboard.maintenance' | transloco }}</small>
           </span>
         </a>
@@ -72,7 +68,7 @@
         >
           <span class="overview-icon out"><i class="pi pi-ban"></i></span>
           <span>
-            <strong>{{ data.overview.outOfService }}</strong>
+            <strong>{{ formatCount(data.overview.outOfService) }}</strong>
             <small>{{ 'dashboard.outOfService' | transloco }}</small>
           </span>
         </a>
@@ -82,7 +78,7 @@
         <section class="dashboard-panel attention-panel">
           <header class="panel-header">
             <h2>{{ 'dashboard.attentionTitle' | transloco }}</h2>
-            <span>{{ data.attention.length }}</span>
+            <span>{{ formatCount(data.attention.length) }}</span>
           </header>
           @if (data.attention.length === 0) {
             <div class="attention-empty">
@@ -95,14 +91,15 @@
                 <a
                   class="attention-item"
                   [routerLink]="['/assets', item.assetId]"
-                  [attr.aria-label]="
-                    ('dashboard.viewAsset' | transloco) + ': ' + item.assetName
-                  "
+                  [attr.aria-label]="('dashboard.viewAsset' | transloco) + ': ' + item.assetName"
                 >
                   <span class="severity-mark" [class]="item.severity"></span>
                   <span class="attention-copy">
                     <strong>{{ item.assetName }}</strong>
-                    <small>{{ item.assetTag }} · {{ item.context }}</small>
+                    <small
+                      >{{ item.assetTag }} ·
+                      {{ item.contextKey | transloco: item.contextParams }}</small
+                    >
                   </span>
                   <i class="pi pi-angle-right"></i>
                 </a>
@@ -116,8 +113,11 @@
             <h2>{{ 'dashboard.utilizationTitle' | transloco }}</h2>
           </header>
           <div class="utilization-value">
-            <strong>{{ data.utilization.percentage }}%</strong>
-            <span>{{ data.utilization.inUse }} / {{ data.utilization.total }}</span>
+            <strong>{{ formatPercent(data.utilization.percentage) }}</strong>
+            <span
+              >{{ formatCount(data.utilization.inUse) }} /
+              {{ formatCount(data.utilization.total) }}</span
+            >
           </div>
           <div
             class="utilization-track"
@@ -138,7 +138,9 @@
         </header>
         <div class="distribution-grid">
           <section class="dashboard-panel distribution-panel">
-            <header><h3>{{ 'dashboard.locations' | transloco }}</h3></header>
+            <header>
+              <h3>{{ 'dashboard.locations' | transloco }}</h3>
+            </header>
             @for (item of data.distribution.locations; track item.label) {
               <a
                 class="distribution-row"
@@ -146,14 +148,16 @@
                 [queryParams]="{ location: item.filterValue }"
               >
                 <span>{{ item.label }}</span>
-                <strong>{{ item.count }}</strong>
-                <small>{{ item.share }}%</small>
+                <strong>{{ formatCount(item.count) }}</strong>
+                <small>{{ formatPercent(item.share) }}</small>
               </a>
             }
           </section>
 
           <section class="dashboard-panel distribution-panel">
-            <header><h3>{{ 'dashboard.categories' | transloco }}</h3></header>
+            <header>
+              <h3>{{ 'dashboard.categories' | transloco }}</h3>
+            </header>
             @for (item of data.distribution.categories; track item.label) {
               <a
                 class="distribution-row"
@@ -161,14 +165,16 @@
                 [queryParams]="{ category: item.filterValue }"
               >
                 <span>{{ item.label }}</span>
-                <strong>{{ item.count }}</strong>
-                <small>{{ item.share }}%</small>
+                <strong>{{ formatCount(item.count) }}</strong>
+                <small>{{ formatPercent(item.share) }}</small>
               </a>
             }
           </section>
 
           <section class="dashboard-panel distribution-panel">
-            <header><h3>{{ 'dashboard.departments' | transloco }}</h3></header>
+            <header>
+              <h3>{{ 'dashboard.departments' | transloco }}</h3>
+            </header>
             @for (item of data.distribution.departments; track item.label) {
               <a
                 class="distribution-row"
@@ -176,8 +182,8 @@
                 [queryParams]="{ department: item.filterValue }"
               >
                 <span>{{ item.label }}</span>
-                <strong>{{ item.count }}</strong>
-                <small>{{ item.share }}%</small>
+                <strong>{{ formatCount(item.count) }}</strong>
+                <small>{{ formatPercent(item.share) }}</small>
               </a>
             }
           </section>

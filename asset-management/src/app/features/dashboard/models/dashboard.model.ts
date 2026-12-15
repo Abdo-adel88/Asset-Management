@@ -1,7 +1,8 @@
 import { Asset } from '../../assets/models/asset.model';
 
 export type DashboardAttentionSeverity = 'danger' | 'warning' | 'info';
-export type DashboardAttentionReason = 'lost' | 'maintenance' | 'damaged' | 'warranty' | 'unassigned';
+export type DashboardAttentionReason =
+  'lost' | 'maintenance' | 'damaged' | 'warranty' | 'unassigned';
 
 export interface DashboardOverview {
   total: number;
@@ -18,7 +19,8 @@ export interface DashboardAttentionItem {
   assetName: string;
   reason: DashboardAttentionReason;
   severity: DashboardAttentionSeverity;
-  context: string;
+  contextKey: string;
+  contextParams?: Record<string, string | number>;
 }
 
 export interface DashboardUtilization {

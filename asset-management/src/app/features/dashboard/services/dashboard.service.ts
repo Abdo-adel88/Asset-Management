@@ -17,8 +17,12 @@ export class DashboardService {
       .getAssets({
         search: '',
         filters: {
-          categories: [], statuses: [], criticalities: [],
-          locations: [], departments: [], conditions: [],
+          categories: [],
+          statuses: [],
+          criticalities: [],
+          locations: [],
+          departments: [],
+          conditions: [],
         },
         sortField: 'createdAt',
         sortOrder: 'desc',
@@ -40,7 +44,9 @@ export class DashboardService {
         inUse,
         available: assets.filter((asset) => asset.status === 'available').length,
         maintenance: assets.filter((asset) => asset.status === 'maintenance').length,
-        outOfService: assets.filter((asset) => asset.status === 'lost' || asset.status === 'retired').length,
+        outOfService: assets.filter(
+          (asset) => asset.status === 'lost' || asset.status === 'retired',
+        ).length,
       },
       attention,
       utilization: {
@@ -57,29 +63,35 @@ export class DashboardService {
   }
 
   private buildAttention(assets: Asset[], referenceDate: Date): DashboardAttentionItem[] {
-    const warrantyLimit = new Date(referenceDate);
+    const today = new Date(referenceDate);
+    today.setHours(0, 0, 0, 0);
+    const warrantyLimit = new Date(today);
     warrantyLimit.setDate(warrantyLimit.getDate() + 90);
 
     return assets
       .map((asset) => {
         if (asset.status === 'lost') {
-          return this.attention(asset, 'lost', 'danger', 'Marked as lost');
+          return this.attention(asset, 'lost', 'danger', 'dashboard.attentionLost');
         }
         if (asset.status === 'maintenance') {
-          return this.attention(asset, 'maintenance', 'warning', 'Currently under maintenance');
+          return this.attention(asset, 'maintenance', 'warning', 'dashboard.attentionMaintenance');
         }
         if (asset.condition === 'damaged') {
-          return this.attention(asset, 'damaged', 'danger', 'Condition marked as damaged');
+          return this.attention(asset, 'damaged', 'danger', 'dashboard.attentionDamaged');
         }
         if (asset.warrantyExpiry) {
           const expiry = new Date(`${asset.warrantyExpiry}T00:00:00`);
-          if (expiry >= referenceDate && expiry <= warrantyLimit) {
-            const days = Math.ceil((expiry.getTime() - referenceDate.getTime()) / 86_400_000);
-            return this.attention(asset, 'warranty', 'warning', `Warranty expires in ${days} days`);
+          if (expiry >= today && expiry <= warrantyLimit) {
+            const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+            const expiryUtc = Date.UTC(expiry.getFullYear(), expiry.getMonth(), expiry.getDate());
+            const days = (expiryUtc - todayUtc) / 86_400_000;
+            return this.attention(asset, 'warranty', 'warning', 'dashboard.attentionWarranty', {
+              days,
+            });
           }
         }
         if (asset.status === 'available' && !asset.assignedTo) {
-          return this.attention(asset, 'unassigned', 'info', 'Available and unassigned');
+          return this.attention(asset, 'unassigned', 'info', 'dashboard.attentionUnassigned');
         }
         return null;
       })
@@ -94,7 +106,8 @@ export class DashboardService {
     asset: Asset,
     reason: DashboardAttentionItem['reason'],
     severity: DashboardAttentionItem['severity'],
-    context: string,
+    contextKey: string,
+    contextParams?: DashboardAttentionItem['contextParams'],
   ): DashboardAttentionItem {
     return {
       id: `${asset.id}-${reason}`,
@@ -103,7 +116,8 @@ export class DashboardService {
       assetName: asset.name,
       reason,
       severity,
-      context,
+      contextKey,
+      contextParams,
     };
   }
 

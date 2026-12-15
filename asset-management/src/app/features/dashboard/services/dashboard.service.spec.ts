@@ -49,10 +49,31 @@ describe('DashboardService', () => {
         purchaseDate: '2025-01-01', warrantyExpiry: '2027-01-15',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
+      {
+        id: 'warranty-same-day', assetTag: 'AST-7', name: 'Same-Day Warranty Laptop',
+        category: 'Laptop', manufacturer: 'Dell', serialNumber: 'SN-7', status: 'assigned',
+        condition: 'good', criticality: 'medium', location: 'Cairo', department: 'IT',
+        purchaseDate: '2025-01-01', warrantyExpiry: '2026-12-15',
+        createdAt: '2025-01-01', updatedAt: '2025-01-01',
+      },
+      {
+        id: 'warranty-90-days', assetTag: 'AST-8', name: 'Ninety-Day Warranty Laptop',
+        category: 'Laptop', manufacturer: 'Dell', serialNumber: 'SN-8', status: 'assigned',
+        condition: 'good', criticality: 'medium', location: 'Cairo', department: 'IT',
+        purchaseDate: '2025-01-01', warrantyExpiry: '2027-03-15',
+        createdAt: '2025-01-01', updatedAt: '2025-01-01',
+      },
+      {
+        id: 'warranty-91-days', assetTag: 'AST-9', name: 'Ninety-One-Day Warranty Laptop',
+        category: 'Laptop', manufacturer: 'Dell', serialNumber: 'SN-9', status: 'assigned',
+        condition: 'good', criticality: 'medium', location: 'Cairo', department: 'IT',
+        purchaseDate: '2025-01-01', warrantyExpiry: '2027-03-16',
+        createdAt: '2025-01-01', updatedAt: '2025-01-01',
+      },
     ];
 
     const source = {
-      getAssets: () => of({ items: assets, total: 6, page: 1, pageSize: 1000 }),
+      getAssets: () => of({ items: assets, total: 9, page: 1, pageSize: 1000 }),
     } as Partial<AssetDataSource>;
 
     TestBed.configureTestingModule({
@@ -65,15 +86,35 @@ describe('DashboardService', () => {
     const service = TestBed.inject(DashboardService);
     service.getDashboard(new Date('2026-12-15T00:00:00Z')).subscribe((view) => {
       expect(view.overview).toEqual({
-        total: 6, inUse: 2, available: 2, maintenance: 1, outOfService: 1,
+        total: 9, inUse: 5, available: 2, maintenance: 1, outOfService: 1,
       });
-      expect(view.utilization).toEqual({ inUse: 2, total: 6, percentage: 33 });
+      expect(view.utilization).toEqual({ inUse: 5, total: 9, percentage: 56 });
       expect(view.attention.map((item) => item.reason)).toEqual([
-        'lost', 'maintenance', 'damaged', 'warranty', 'unassigned',
+        'lost', 'maintenance', 'damaged', 'warranty', 'warranty', 'warranty', 'unassigned',
       ]);
       const combinedAttention = view.attention.filter((item) => item.assetId === 'combined-1');
       expect(combinedAttention).toHaveLength(1);
       expect(combinedAttention[0].reason).toBe('warranty');
+      const sameDayWarranty = view.attention.find((item) => item.assetId === 'warranty-same-day');
+      expect(sameDayWarranty).toMatchObject({
+        reason: 'warranty',
+        contextKey: 'dashboard.attentionWarranty',
+        contextParams: { days: 0 },
+      });
+      expect(view.attention.find((item) => item.assetId === 'warranty-90-days')).toMatchObject({
+        reason: 'warranty',
+        contextParams: { days: 90 },
+      });
+      expect(view.attention.some((item) => item.assetId === 'warranty-91-days')).toBe(false);
+      expect(view.attention.map((item) => item.contextKey)).toEqual([
+        'dashboard.attentionLost',
+        'dashboard.attentionMaintenance',
+        'dashboard.attentionDamaged',
+        'dashboard.attentionWarranty',
+        'dashboard.attentionWarranty',
+        'dashboard.attentionWarranty',
+        'dashboard.attentionUnassigned',
+      ]);
       expect(view.distribution.locations[0].label).toBe('Cairo');
     });
   });

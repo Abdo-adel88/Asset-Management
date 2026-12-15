@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
+import { LocaleService } from '../../../../core/locale.service';
 import { DashboardView } from '../../models/dashboard.model';
 import { DashboardService } from '../../services/dashboard.service';
 
@@ -17,6 +18,7 @@ import { DashboardService } from '../../services/dashboard.service';
 export class Dashboard {
   private readonly dashboardService = inject(DashboardService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly locale = inject(LocaleService);
 
   readonly view = signal<DashboardView | null>(null);
   readonly loading = signal(true);
@@ -24,6 +26,17 @@ export class Dashboard {
 
   constructor() {
     this.load();
+  }
+
+  formatPercent(value: number): string {
+    return new Intl.NumberFormat(this.locale.locale(), {
+      style: 'percent',
+      maximumFractionDigits: 0,
+    }).format(value / 100);
+  }
+
+  formatCount(value: number): string {
+    return new Intl.NumberFormat(this.locale.locale()).format(value);
   }
 
   load(): void {
