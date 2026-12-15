@@ -71,15 +71,15 @@ export class DashboardService {
         if (asset.condition === 'damaged') {
           return this.attention(asset, 'damaged', 'danger', 'Condition marked as damaged');
         }
-        if (asset.status === 'available' && !asset.assignedTo) {
-          return this.attention(asset, 'unassigned', 'info', 'Available and unassigned');
-        }
         if (asset.warrantyExpiry) {
           const expiry = new Date(`${asset.warrantyExpiry}T00:00:00`);
           if (expiry >= referenceDate && expiry <= warrantyLimit) {
             const days = Math.ceil((expiry.getTime() - referenceDate.getTime()) / 86_400_000);
             return this.attention(asset, 'warranty', 'warning', `Warranty expires in ${days} days`);
           }
+        }
+        if (asset.status === 'available' && !asset.assignedTo) {
+          return this.attention(asset, 'unassigned', 'info', 'Available and unassigned');
         }
         return null;
       })

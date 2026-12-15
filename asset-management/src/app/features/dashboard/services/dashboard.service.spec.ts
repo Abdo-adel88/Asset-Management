@@ -18,7 +18,7 @@ describe('DashboardService', () => {
         id: 'available-1', assetTag: 'AST-2', name: 'Available Monitor', category: 'Monitor',
         manufacturer: 'HP', serialNumber: 'SN-2', status: 'available', condition: 'good',
         criticality: 'low', location: 'Cairo', department: 'Operations',
-        purchaseDate: '2025-01-01', warrantyExpiry: '2027-01-01',
+        purchaseDate: '2025-01-01', warrantyExpiry: '2027-01-15',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
     ];
@@ -41,7 +41,8 @@ describe('DashboardService', () => {
       });
       expect(view.utilization).toEqual({ inUse: 0, total: 2, percentage: 0 });
       expect(view.attention.map((item) => item.reason)).toContain('lost');
-      expect(view.attention.map((item) => item.reason)).toContain('unassigned');
+      expect(view.attention.map((item) => item.reason)).toContain('warranty');
+      expect(view.attention.map((item) => item.reason)).not.toContain('unassigned');
       expect(view.distribution.locations[0].label).toBe('Cairo');
     });
   });
