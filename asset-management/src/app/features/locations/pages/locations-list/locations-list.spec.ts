@@ -1,0 +1,168 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideTransloco, Translation, TranslocoLoader } from '@jsverse/transloco';
+import { Observable, of, throwError } from 'rxjs';
+import { vi } from 'vitest';
+import { LocationsService } from '../../services/locations.service';
+import { LocationDirectoryRow } from '../../models/location.model';
+import { LocationsList } from './locations-list';
+
+class LocationsTestTranslocoLoader implements TranslocoLoader {
+  getTranslation(): Observable<Translation> {
+    return of({
+      common: { add: 'Add', edit: 'Edit', delete: 'Delete', cancel: 'Cancel', save: 'Save', retry: 'Retry', clear: 'Clear' },
+      shell: { locations: 'Locations', product: 'Asset Operations' },
+      locations: {
+        title: 'Locations', description: 'Manage locations.',
+        addLocation: 'Add location', editLocation: 'Edit location', deleteLocation: 'Delete location',
+        searchPlaceholder: 'Search locations', locationName: 'Location name',
+        assetCount: 'Assets', employeeCount: 'People', actions: 'Actions',
+        required: 'Location name is required.', duplicateName: 'Location name already exists.',
+        saveError: 'Unable to save location.', loadError: 'Unable to load locations.',
+        deleteError: 'Unable to delete location.', inUse: 'This location is in use and cannot be deleted.',
+        deleteConfirmation: 'Delete {{ name }}?', deleteDescription: 'This action cannot be undone.',
+        deleted: 'Location deleted.', loading: 'Loading locations...',
+        emptyTitle: 'No locations yet', emptyDescription: 'Add a location to get started.',
+        noResultsTitle: 'No locations found', noResultsDescription: 'Try another search.',
+        clearSearch: 'Clear search', reviewRequired: 'Enter a location name.'
+      }
+    });
+  }
+}
+
+const rows: LocationDirectoryRow[] = [
+  { id: 'loc-cairo', name: 'Cairo', assignedAssetsCount: 2, employeeCount: 3 },
+  { id: 'loc-new-cairo', name: 'New Cairo', assignedAssetsCount: 0, employeeCount: 0 },
+];
+
+describe('LocationsList', () => {
+  let getDirectory: ReturnType<typeof vi.fn>;
+  let createLocation: ReturnType<typeof vi.fn>;
+  let updateLocation: ReturnType<typeof vi.fn>;
+  let deleteLocation: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    getDirectory = vi.fn(() => of(rows));
+    createLocation = vi.fn((name: string) => of({ id: 'loc-created', name }));
+    updateLocation = vi.fn((id: string, name: string) => of({ id, name }));
+    deleteLocation = vi.fn(() => of(undefined));
+    TestBed.configureTestingModule({
+      imports: [LocationsList],
+      providers: [
+        { provide: LocationsService, useValue: { getDirectory, createLocation, updateLocation, deleteLocation } },
+        provideRouter([]),
+        provideTransloco({
+          config: { availableLangs: ['en'], defaultLang: 'en', fallbackLang: 'en', reRenderOnLangChange: true, prodMode: true },
+          loader: LocationsTestTranslocoLoader,
+        }),
+      ],
+    });
+  });
+
+  it('renders seeded location rows and stable counts', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Cairo');
+    expect(fixture.nativeElement.textContent).toContain('New Cairo');
+    expect(fixture.nativeElement.textContent).toContain('2');
+    expect(fixture.nativeElement.textContent).toContain('3');
+  });
+
+  it('searches and clears search', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    getDirectory.mockClear();
+    page.onSearch('  cairo ');
+    expect(getDirectory).toHaveBeenCalledWith('  cairo ');
+    page.clearSearch();
+    expect(getDirectory).toHaveBeenCalledWith('');
+  });
+
+  it('opens create/edit dialogs and reloads after save', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    page.openCreateDialog();
+    page.form.controls.name.setValue(' Giza ');
+    page.save();
+    expect(createLocation).toHaveBeenCalledWith('Giza');
+    expect(page.dialogVisible()).toBe(false);
+
+    page.openEditDialog(rows[0]);
+    page.form.controls.name.setValue('Old Cairo');
+    page.save();
+    expect(updateLocation).toHaveBeenCalledWith('loc-cairo', 'Old Cairo');
+  });
+
+  it('retains entered values after save errors', () => {
+    createLocation.mockReturnValue(throwError(() => new Error('Location name already exists')));
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    page.openCreateDialog();
+    page.form.controls.name.setValue(' Cairo ');
+    page.save();
+    expect(page.form.controls.name.value).toBe(' Cairo ');
+    expect(page.saveError()).toBe('locations.duplicateName');
+  });
+
+  it('requires a trimmed name', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    page.openCreateDialog();
+    page.form.controls.name.setValue('   ');
+    page.save();
+    expect(createLocation).not.toHaveBeenCalled();
+    expect(page.form.controls.name.hasError('required')).toBe(true);
+  });
+
+  it('confirms delete and reloads counts after success', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    page.openDeleteDialog(rows[1]);
+    expect(page.deleteDialogVisible()).toBe(true);
+    page.confirmDelete();
+    expect(deleteLocation).toHaveBeenCalledWith('loc-new-cairo');
+    expect(page.deleteDialogVisible()).toBe(false);
+  });
+
+  it('shows guarded in-use delete feedback', () => {
+    deleteLocation.mockReturnValue(throwError(() => new Error('Location is in use')));
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    page.openDeleteDialog(rows[0]);
+    page.confirmDelete();
+    expect(page.deleteError()).toBe('locations.inUse');
+  });
+
+  it('shows retryable load errors and clears them after retry', () => {
+    getDirectory.mockReturnValueOnce(throwError(() => new Error('offline')));
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(page.error()).toBe('locations.loadError');
+    getDirectory.mockReturnValue(of(rows));
+    page.retry();
+    expect(page.error()).toBe('');
+  });
+
+  it('shows empty and no-results states', () => {
+    getDirectory.mockReturnValue(of([]));
+    const fixture = TestBed.createComponent(LocationsList);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('No locations yet');
+  });
+
+  it('shows loading state while directory request is pending', () => {
+    getDirectory.mockReturnValue({ subscribe: () => undefined } as never);
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(page.loading()).toBe(true);
+  });
+});

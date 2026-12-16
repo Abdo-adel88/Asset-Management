@@ -1,0 +1,177 @@
+<main class="locations-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ 'shell.product' | transloco }}</p>
+      <h1>{{ 'locations.title' | transloco }}</h1>
+      <p>{{ 'locations.description' | transloco }}</p>
+    </div>
+    <p-button
+      [label]="'locations.addLocation' | transloco"
+      icon="pi pi-plus"
+      (onClick)="openCreateDialog()"
+    />
+  </header>
+
+  <section class="directory-panel">
+    <div class="toolbar">
+      <span class="search-box">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          pInputText
+          type="search"
+          [value]="search()"
+          (input)="onSearch($any($event.target).value)"
+          [placeholder]="'locations.searchPlaceholder' | transloco"
+          [attr.aria-label]="'locations.searchPlaceholder' | transloco"
+        />
+      </span>
+    </div>
+
+    @if (error()) {
+      <div class="state state-error" role="alert">
+        <i class="pi pi-exclamation-circle"></i>
+        <h2>{{ error() | transloco }}</h2>
+        <p-button [label]="'common.retry' | transloco" icon="pi pi-refresh" (onClick)="retry()" />
+      </div>
+    } @else if (loading()) {
+      <div class="state" aria-live="polite">
+        <i class="pi pi-spin pi-spinner"></i>
+        <p>{{ 'locations.loading' | transloco }}</p>
+      </div>
+    } @else if (rows().length === 0) {
+      @if (search().trim()) {
+        <div class="state">
+          <i class="pi pi-search"></i>
+          <h2>{{ 'locations.noResultsTitle' | transloco }}</h2>
+          <p>{{ 'locations.noResultsDescription' | transloco }}</p>
+          <p-button
+            [label]="'locations.clearSearch' | transloco"
+            severity="secondary"
+            (onClick)="clearSearch()"
+          />
+        </div>
+      } @else {
+        <div class="state">
+          <i class="pi pi-building"></i>
+          <h2>{{ 'locations.emptyTitle' | transloco }}</h2>
+          <p>{{ 'locations.emptyDescription' | transloco }}</p>
+          <p-button
+            [label]="'locations.addLocation' | transloco"
+            icon="pi pi-plus"
+            (onClick)="openCreateDialog()"
+          />
+        </div>
+      }
+    } @else {
+      <p-table [value]="rows()" [tableStyle]="{ 'min-width': '640px' }">
+        <ng-template #header>
+          <tr>
+            <th>{{ 'locations.locationName' | transloco }}</th>
+            <th>{{ 'locations.assetCount' | transloco }}</th>
+            <th>{{ 'locations.employeeCount' | transloco }}</th>
+            <th>{{ 'locations.actions' | transloco }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-location>
+          <tr>
+            <td><strong>{{ location.name }}</strong></td>
+            <td>{{ location.assignedAssetsCount }}</td>
+            <td>{{ location.employeeCount }}</td>
+            <td class="row-actions">
+              <p-button
+                [label]="'common.edit' | transloco"
+                icon="pi pi-pencil"
+                severity="secondary"
+                [text]="true"
+                [ariaLabel]="('common.edit' | transloco) + ' ' + location.name"
+                (onClick)="openEditDialog(location)"
+              />
+              <p-button
+                [label]="'common.delete' | transloco"
+                icon="pi pi-trash"
+                severity="danger"
+                [text]="true"
+                [ariaLabel]="('common.delete' | transloco) + ' ' + location.name"
+                (onClick)="openDeleteDialog(location)"
+              />
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </section>
+
+  <p-dialog
+    [visible]="dialogVisible()"
+    (visibleChange)="dialogVisible.set($event)"
+    [header]="(editingLocation() ? 'locations.editLocation' : 'locations.addLocation') | transloco"
+    [modal]="true"
+    styleClass="location-dialog"
+  >
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <label for="location-name">{{ 'locations.locationName' | transloco }}</label>
+      <input
+        id="location-name"
+        pInputText
+        type="text"
+        formControlName="name"
+        [placeholder]="'locations.locationName' | transloco"
+      />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small class="field-error">
+          {{ (form.controls.name.hasError('duplicate') ? 'locations.duplicateName' : 'locations.required') | transloco }}
+        </small>
+      }
+      @if (saveError()) {
+        <div class="save-error" role="alert">{{ saveError() | transloco }}</div>
+      }
+      <div class="dialog-actions">
+        <p-button
+          [label]="'common.cancel' | transloco"
+          severity="secondary"
+          [text]="true"
+          type="button"
+          (onClick)="dialogVisible.set(false)"
+        />
+        <p-button
+          [label]="'common.save' | transloco"
+          icon="pi pi-check"
+          type="submit"
+          [loading]="saving()"
+        />
+      </div>
+    </form>
+  </p-dialog>
+
+  <p-dialog
+    [visible]="deleteDialogVisible()"
+    (visibleChange)="deleteDialogVisible.set($event)"
+    [header]="'locations.deleteLocation' | transloco"
+    [modal]="true"
+    styleClass="delete-location-dialog"
+  >
+    @if (deletingLocation(); as location) {
+      <p>{{ 'locations.deleteConfirmation' | transloco: { name: location.name } }}</p>
+      <p class="delete-description">{{ 'locations.deleteDescription' | transloco }}</p>
+    }
+    @if (deleteError()) {
+      <div class="delete-error" role="alert">{{ deleteError() | transloco }}</div>
+    }
+    <div class="dialog-actions">
+      <p-button
+        [label]="'common.cancel' | transloco"
+        severity="secondary"
+        [text]="true"
+        type="button"
+        (onClick)="cancelDelete()"
+      />
+      <p-button
+        [label]="'common.delete' | transloco"
+        icon="pi pi-trash"
+        severity="danger"
+        [loading]="deleting()"
+        (onClick)="confirmDelete()"
+      />
+    </div>
+  </p-dialog>
+</main>

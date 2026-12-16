@@ -4,6 +4,7 @@
         "edit": "Edit",
         "cancel": "Cancel",
         "save": "Save",
+        "delete": "Delete",
         "retry": "Retry",
         "clear": "Clear",
         "search": "Search",
@@ -234,5 +235,33 @@
             "loadError": "Unable to load person details. Please try again.",
             "notFound": "Person not found."
         }
+    },
+    "locations": {
+        "title": "Locations",
+        "description": "Manage and maintain your location catalog.",
+        "addLocation": "Add location",
+        "editLocation": "Edit location",
+        "deleteLocation": "Delete location",
+        "searchPlaceholder": "Search locations",
+        "locationName": "Location name",
+        "assetCount": "Assets",
+        "employeeCount": "People",
+        "actions": "Actions",
+        "required": "Location name is required.",
+        "duplicateName": "Location name already exists.",
+        "saveError": "Unable to save location. Please try again.",
+        "loadError": "Unable to load locations. Please try again.",
+        "deleteError": "Unable to delete location. Please try again.",
+        "inUse": "This location is in use and cannot be deleted.",
+        "deleteConfirmation": "Delete {{ name }}?",
+        "deleteDescription": "This action cannot be undone.",
+        "deleted": "Location deleted.",
+        "loading": "Loading locations...",
+        "emptyTitle": "No locations yet",
+        "emptyDescription": "Add a location to start building the catalog.",
+        "noResultsTitle": "No locations found",
+        "noResultsDescription": "No locations match your search.",
+        "clearSearch": "Clear search",
+        "reviewRequired": "Enter a location name."
     }
 }

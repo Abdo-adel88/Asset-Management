@@ -4,6 +4,7 @@
         "edit": "تعديل",
         "cancel": "إلغاء",
         "save": "حفظ",
+        "delete": "حذف",
         "retry": "إعادة المحاولة",
         "clear": "مسح",
         "search": "بحث",
@@ -234,5 +235,33 @@
             "loadError": "تعذر تحميل بيانات الموظف. يرجى المحاولة مرة أخرى.",
             "notFound": "الموظف غير موجود."
         }
+    },
+    "locations": {
+        "title": "المواقع",
+        "description": "إدارة وصيانة دليل المواقع.",
+        "addLocation": "إضافة موقع",
+        "editLocation": "تعديل موقع",
+        "deleteLocation": "حذف الموقع",
+        "searchPlaceholder": "البحث في المواقع",
+        "locationName": "اسم الموقع",
+        "assetCount": "الأصول",
+        "employeeCount": "الموظفون",
+        "actions": "الإجراءات",
+        "required": "اسم الموقع مطلوب.",
+        "duplicateName": "اسم الموقع مستخدم بالفعل.",
+        "saveError": "تعذر حفظ الموقع. يرجى المحاولة مرة أخرى.",
+        "loadError": "تعذر تحميل المواقع. يرجى المحاولة مرة أخرى.",
+        "deleteError": "تعذر حذف الموقع. يرجى المحاولة مرة أخرى.",
+        "inUse": "هذا الموقع قيد الاستخدام ولا يمكن حذفه.",
+        "deleteConfirmation": "حذف {{ name }}؟",
+        "deleteDescription": "لا يمكن التراجع عن هذا الإجراء.",
+        "deleted": "تم حذف الموقع.",
+        "loading": "جارٍ تحميل المواقع...",
+        "emptyTitle": "لا توجد مواقع بعد",
+        "emptyDescription": "أضف موقعًا لبدء إنشاء دليل المواقع.",
+        "noResultsTitle": "لم يتم العثور على مواقع",
+        "noResultsDescription": "لا توجد مواقع تطابق بحثك.",
+        "clearSearch": "مسح البحث",
+        "reviewRequired": "أدخل اسم الموقع."
     }
 }
