@@ -62,7 +62,7 @@
           [ariaLabel]="'people.department' | transloco"
         />
         <p-multiselect
-          [options]="locationOptions"
+          [options]="locationOptions()"
           optionLabel="label"
           optionValue="value"
           [ngModel]="query().locations"
@@ -174,7 +174,7 @@
               <td>{{ person.email }}</td>
               <td>{{ person.department }}</td>
               <td>{{ person.jobTitle }}</td>
-              <td>{{ person.location }}</td>
+              <td>{{ locationName(person.locationId) }}</td>
               <td>
                 <span class="status" [class]="person.employmentStatus">
                   {{ statusLabel(person.employmentStatus) }}

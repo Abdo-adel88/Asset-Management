@@ -7,6 +7,7 @@ import { vi } from 'vitest';
 import { Asset } from '../../../assets/models/asset.model';
 import { PersonDetails as PersonDetailsRecord } from '../../models/person.model';
 import { PeopleService } from '../../services/people.service';
+import { LocationsService } from '../../../locations/services/locations.service';
 import { PEOPLE_ROUTES } from '../../people.routes';
 import { PersonDetails } from './person-details';
 
@@ -91,7 +92,7 @@ const personDetails: PersonDetailsRecord = {
   email: 'ahmed@example.com',
   department: 'IT',
   jobTitle: 'Administrator',
-  location: 'Cairo',
+  locationId: 'loc-cairo',
   employmentStatus: 'active',
   assignedAssetsCount: 1,
   recordedAssetValue: 4500,
@@ -109,6 +110,10 @@ describe('PersonDetails', () => {
       providers: [
         provideRouter([{ path: 'people', children: PEOPLE_ROUTES }]),
         { provide: PeopleService, useValue: { getPersonDetails } },
+        {
+          provide: LocationsService,
+          useValue: { getLocations: () => of([{ id: 'loc-cairo', name: 'Cairo' }]) },
+        },
         provideTransloco({
           config: {
             availableLangs: ['en'],
@@ -131,6 +136,8 @@ describe('PersonDetails', () => {
     expect(page.details()?.name).toBe('Ahmed Hassan');
     expect(harness.routeNativeElement?.textContent).toContain('ahmed@example.com');
     expect(harness.routeNativeElement?.textContent).toContain('Administrator');
+    expect(harness.routeNativeElement?.textContent).toContain('Cairo');
+    expect(harness.routeNativeElement?.textContent).not.toContain('loc-cairo');
     expect(harness.routeNativeElement?.textContent).toContain('Currently assigned assets');
     expect(harness.routeNativeElement?.textContent).toContain('Engineering laptop');
     expect(

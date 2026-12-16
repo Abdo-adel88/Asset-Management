@@ -10,7 +10,7 @@ export interface Person {
   email: string;
   department: string;
   jobTitle: string;
-  location: string;
+  locationId: string;
   employmentStatus: EmploymentStatus;
 }
 

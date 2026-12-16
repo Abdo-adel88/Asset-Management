@@ -13,7 +13,7 @@ export class MockPeopleDataSource implements PeopleDataSource {
       email: 'ahmed.hassan@example.com',
       department: 'IT',
       jobTitle: 'Senior Asset Analyst',
-      location: 'Cairo',
+      locationId: 'loc-cairo',
       employmentStatus: 'active',
     },
     {
@@ -23,7 +23,7 @@ export class MockPeopleDataSource implements PeopleDataSource {
       email: 'sara.ibrahim@example.com',
       department: 'HR',
       jobTitle: 'People Operations Specialist',
-      location: 'Cairo',
+      locationId: 'loc-cairo',
       employmentStatus: 'active',
     },
     {
@@ -33,7 +33,7 @@ export class MockPeopleDataSource implements PeopleDataSource {
       email: 'omar.khaled@example.com',
       department: 'Marketing',
       jobTitle: 'Marketing Coordinator',
-      location: 'Alexandria',
+      locationId: 'loc-alexandria',
       employmentStatus: 'active',
     },
     {
@@ -43,7 +43,7 @@ export class MockPeopleDataSource implements PeopleDataSource {
       email: 'layla.mostafa@example.com',
       department: 'Finance',
       jobTitle: 'Financial Analyst',
-      location: 'Cairo',
+      locationId: 'loc-cairo',
       employmentStatus: 'active',
     },
     {
@@ -53,7 +53,7 @@ export class MockPeopleDataSource implements PeopleDataSource {
       email: 'nour.adel@example.com',
       department: 'Operations',
       jobTitle: 'Operations Coordinator',
-      location: 'Alexandria',
+      locationId: 'loc-alexandria',
       employmentStatus: 'active',
     },
   ];

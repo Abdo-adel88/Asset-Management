@@ -17,6 +17,13 @@ describe('MockPeopleDataSource', () => {
     expect(people.map((person) => person.id)).toEqual(
       expect.arrayContaining(['emp-1', 'emp-2', 'emp-3']),
     );
+    expect(people.map(({ id, locationId }) => [id, locationId])).toEqual([
+      ['emp-1', 'loc-cairo'],
+      ['emp-2', 'loc-cairo'],
+      ['emp-3', 'loc-alexandria'],
+      ['emp-4', 'loc-cairo'],
+      ['emp-5', 'loc-alexandria'],
+    ]);
     expect(people.filter((person) => person.employmentStatus === 'active').length).toBeGreaterThanOrEqual(5);
   });
 
@@ -48,7 +55,7 @@ describe('MockPeopleDataSource', () => {
       email: 'new.employee@example.com',
       department: 'Finance',
       jobTitle: 'Analyst',
-      location: 'Cairo',
+      locationId: 'loc-cairo',
       employmentStatus: 'active',
     };
 

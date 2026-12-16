@@ -64,7 +64,7 @@ describe('PeopleService', () => {
     TestBed.resetTestingModule();
     const people: Person[] = [{
       id: 'emp-a', employeeId: 'EMP-A', name: 'Taylor One', email: 'taylor@example.com',
-      department: 'IT', jobTitle: 'Analyst', location: 'Cairo', employmentStatus: 'active',
+      department: 'IT', jobTitle: 'Analyst', locationId: 'loc-cairo', employmentStatus: 'active',
     }];
     const assets: Asset[] = [{
       id: 'asset-a', assetTag: 'A-1', name: 'Laptop', category: 'Laptop', manufacturer: 'Dell',
@@ -100,7 +100,7 @@ describe('PeopleService', () => {
     const query: PeopleQuery = {
       search: '',
       departments: ['IT', 'HR'],
-      locations: ['Cairo'],
+      locations: ['loc-cairo'],
       employmentStatuses: ['active'],
       hasAssignedAssets: 'yes',
     };
@@ -114,6 +114,12 @@ describe('PeopleService', () => {
     expect(noAssets.people.map((person) => person.id)).toEqual(
       expect.arrayContaining(['emp-4', 'emp-5']),
     );
+
+    const alexandria = await firstValueFrom(service.getDirectory({
+      ...emptyQuery,
+      locations: ['loc-alexandria'],
+    }));
+    expect(alexandria.people.map((person) => person.id)).toEqual(['emp-3', 'emp-5']);
   });
 
   it('returns details with associated assets and undefined for unknown IDs', async () => {
@@ -128,7 +134,7 @@ describe('PeopleService', () => {
     const service = TestBed.inject(PeopleService);
     await expect(firstValueFrom(service.createPerson({
       employeeId: 'EMP-001', name: 'Duplicate', email: 'duplicate@example.com',
-      department: 'IT', jobTitle: 'Analyst', location: 'Cairo', employmentStatus: 'active',
+      department: 'IT', jobTitle: 'Analyst', locationId: 'loc-cairo', employmentStatus: 'active',
     }))).rejects.toThrow('Employee ID or email already exists');
   });
 
@@ -159,7 +165,7 @@ describe('PeopleService', () => {
     TestBed.resetTestingModule();
     const people: Person[] = [{
       id: 'emp-a', employeeId: 'EMP-A', name: 'Before Name', email: 'before@example.com',
-      department: 'IT', jobTitle: 'Analyst', location: 'Cairo', employmentStatus: 'active',
+      department: 'IT', jobTitle: 'Analyst', locationId: 'loc-cairo', employmentStatus: 'active',
     }];
     const peopleSource = {
       getPeople: () => of(people),

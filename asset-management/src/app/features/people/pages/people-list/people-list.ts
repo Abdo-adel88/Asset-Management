@@ -19,6 +19,8 @@ import {
 import { PeopleService } from '../../services/people.service';
 import { PersonForm } from '../../components/person-form/person-form';
 import { LocaleService } from '../../../../core/locale.service';
+import { Location } from '../../../locations/models/location.model';
+import { LocationsService } from '../../../locations/services/locations.service';
 
 const EMPTY_QUERY: PeopleQuery = {
   search: '',
@@ -48,6 +50,7 @@ const EMPTY_QUERY: PeopleQuery = {
 })
 export class PeopleList {
   private readonly peopleService = inject(PeopleService);
+  private readonly locationsService = inject(LocationsService);
   private readonly transloco = inject(TranslocoService);
   readonly locale = inject(LocaleService);
 
@@ -57,12 +60,10 @@ export class PeopleList {
   readonly error = signal('');
   readonly dialogVisible = signal(false);
   readonly dialogPerson = signal<Person | null>(null);
+  readonly locations = signal<Location[]>([]);
+  readonly locationOptions = signal<Array<{ label: string; value: string }>>([]);
 
   readonly departmentOptions = ['IT', 'HR', 'Finance', 'Marketing', 'Operations'].map((value) => ({
-    label: value,
-    value,
-  }));
-  readonly locationOptions = ['Cairo', 'Alexandria', 'New Cairo'].map((value) => ({
     label: value,
     value,
   }));
@@ -77,6 +78,12 @@ export class PeopleList {
   ];
 
   constructor() {
+    this.locationsService.getLocations().subscribe((locations) => {
+      this.locations.set(locations);
+      this.locationOptions.set(
+        locations.map((location) => ({ label: location.name, value: location.id })),
+      );
+    });
     this.loadDirectory();
   }
 
@@ -128,6 +135,10 @@ export class PeopleList {
 
   statusLabel(status: EmploymentStatus): string {
     return this.transloco.translate(`people.${status}`);
+  }
+
+  locationName(locationId: string): string {
+    return this.locations().find((location) => location.id === locationId)?.name ?? locationId;
   }
 
   private updateQuery(changes: Partial<PeopleQuery>): void {

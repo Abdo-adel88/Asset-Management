@@ -4,6 +4,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { Person } from '../../models/person.model';
 import { PeopleService } from '../../services/people.service';
+import { LocationsService } from '../../../locations/services/locations.service';
 import { PersonForm } from './person-form';
 
 class PersonFormTestTranslocoLoader implements TranslocoLoader {
@@ -23,6 +24,8 @@ class PersonFormTestTranslocoLoader implements TranslocoLoader {
           department: 'Department',
           jobTitle: 'Job title',
           location: 'Location',
+          chooseLocation: 'Choose location',
+          noLocations: 'No locations are available. Add a location before saving a person.',
           employmentStatus: 'Employment status',
           chooseEmploymentStatus: 'Choose employment status',
           active: 'Active',
@@ -40,7 +43,7 @@ const person: Person = {
   email: 'ahmed@example.com',
   department: 'IT',
   jobTitle: 'Administrator',
-  location: 'Cairo',
+  locationId: 'loc-cairo',
   employmentStatus: 'active',
 };
 
@@ -50,17 +53,23 @@ const validFormValue = {
   email: person.email,
   department: person.department,
   jobTitle: person.jobTitle,
-  location: person.location,
+  locationId: person.locationId,
   employmentStatus: person.employmentStatus,
 };
 
 describe('PersonForm', () => {
   let createPerson: ReturnType<typeof vi.fn>;
   let updatePerson: ReturnType<typeof vi.fn>;
+  let getLocations: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     createPerson = vi.fn(() => of(person));
     updatePerson = vi.fn(() => of(person));
+    getLocations = vi.fn(() => of([
+      { id: 'loc-cairo', name: 'Cairo' },
+      { id: 'loc-alexandria', name: 'Alexandria' },
+      { id: 'loc-new-cairo', name: 'New Cairo' },
+    ]));
 
     TestBed.configureTestingModule({
       imports: [PersonForm],
@@ -69,6 +78,7 @@ describe('PersonForm', () => {
           provide: PeopleService,
           useValue: { createPerson, updatePerson },
         },
+        { provide: LocationsService, useValue: { getLocations } },
         provideTransloco({
           config: {
             availableLangs: ['en'],
@@ -104,14 +114,18 @@ describe('PersonForm', () => {
       'person-location',
       'employment-status',
     ]) {
-      const control = fixture.nativeElement.querySelector(`#${controlId}`);
+      const control = controlId === 'person-location'
+        ? fixture.nativeElement.querySelector('p-select[formcontrolname="locationId"]')
+        : fixture.nativeElement.querySelector(`#${controlId}`);
       const errorId = control.getAttribute('aria-describedby');
       expect(errorId).toBeTruthy();
       expect(fixture.nativeElement.querySelector(`#${errorId}`)?.textContent).toContain(
         'Required field.',
       );
       expect(
-        fixture.nativeElement.querySelector(`label[for="${controlId}"]`)?.textContent,
+        fixture.nativeElement.querySelector(
+          controlId === 'person-location' ? '#person-location-label' : `label[for="${controlId}"]`,
+        )?.textContent,
       ).toContain('*');
     }
   });
@@ -172,5 +186,37 @@ describe('PersonForm', () => {
       name: 'Updated Name',
     });
     expect(createPerson).not.toHaveBeenCalled();
+  });
+
+  it('loads catalog locations and saves the selected location ID', () => {
+    const fixture = TestBed.createComponent(PersonForm);
+    const form = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(getLocations).toHaveBeenCalledOnce();
+    expect(form.locationOptions()).toEqual([
+      { id: 'loc-cairo', name: 'Cairo' },
+      { id: 'loc-alexandria', name: 'Alexandria' },
+      { id: 'loc-new-cairo', name: 'New Cairo' },
+    ]);
+    expect(form.form.get('locationId')?.value).toBe('');
+    form.form.patchValue(validFormValue);
+    form.submit();
+
+    expect(createPerson).toHaveBeenCalledWith(validFormValue);
+  });
+
+  it('shows a localized empty-catalog state and does not allow free-text location input', () => {
+    getLocations.mockReturnValue(of([]));
+    const fixture = TestBed.createComponent(PersonForm);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'No locations are available. Add a location before saving a person.',
+    );
+    expect(
+      fixture.nativeElement.querySelector('p-select[formcontrolname="locationId"]'),
+    ).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('input[formcontrolname="locationId"]')).toBeNull();
   });
 });

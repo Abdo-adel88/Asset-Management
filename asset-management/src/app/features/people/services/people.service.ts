@@ -149,7 +149,7 @@ export class PeopleService {
     const matchesDepartments =
       !query.departments.length || query.departments.includes(person.department);
     const matchesLocations =
-      !query.locations.length || query.locations.includes(person.location);
+      !query.locations.length || query.locations.includes(person.locationId);
     const matchesStatuses =
       !query.employmentStatuses.length ||
       query.employmentStatuses.includes(person.employmentStatus);

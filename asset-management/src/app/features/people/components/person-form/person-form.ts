@@ -5,6 +5,8 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { Location } from '../../../locations/models/location.model';
+import { LocationsService } from '../../../locations/services/locations.service';
 import { Person, EmploymentStatus } from '../../models/person.model';
 import { PeopleService } from '../../services/people.service';
 
@@ -24,6 +26,7 @@ import { PeopleService } from '../../services/people.service';
 export class PersonForm {
   private readonly fb = inject(FormBuilder);
   private readonly peopleService = inject(PeopleService);
+  private readonly locationsService = inject(LocationsService);
   private readonly transloco = inject(TranslocoService);
 
   readonly person = input<Person | null>(null);
@@ -34,6 +37,8 @@ export class PersonForm {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly employmentStatuses: EmploymentStatus[] = ['active', 'inactive'];
+  readonly locations = signal<Location[]>([]);
+  readonly locationOptions = signal<Array<{ name: string; id: string }>>([]);
 
   readonly form = this.fb.nonNullable.group({
     employeeId: ['', Validators.required],
@@ -41,11 +46,16 @@ export class PersonForm {
     email: ['', [Validators.required, Validators.email]],
     department: ['', Validators.required],
     jobTitle: ['', Validators.required],
-    location: ['', Validators.required],
+    locationId: ['', Validators.required],
     employmentStatus: this.fb.nonNullable.control<EmploymentStatus | ''>('', Validators.required),
   });
 
   constructor() {
+    this.locationsService.getLocations().subscribe((locations) => {
+      this.locations.set(locations);
+      this.locationOptions.set(locations.map(({ id, name }) => ({ id, name })));
+    });
+
     effect(() => {
       const person = this.person();
       this.editingId.set(person?.id);
@@ -57,7 +67,7 @@ export class PersonForm {
               email: person.email,
               department: person.department,
               jobTitle: person.jobTitle,
-              location: person.location,
+              locationId: person.locationId,
               employmentStatus: person.employmentStatus,
             }
           : undefined,

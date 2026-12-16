@@ -13,6 +13,8 @@ import {
 } from '../../models/person.model';
 import { PeopleService } from '../../services/people.service';
 import { PersonForm } from '../../components/person-form/person-form';
+import { Location } from '../../../locations/models/location.model';
+import { LocationsService } from '../../../locations/services/locations.service';
 
 @Component({
   selector: 'app-person-details',
@@ -31,9 +33,11 @@ import { PersonForm } from '../../components/person-form/person-form';
 export class PersonDetails {
   private readonly route = inject(ActivatedRoute);
   private readonly peopleService = inject(PeopleService);
+  private readonly locationsService = inject(LocationsService);
   private readonly transloco = inject(TranslocoService);
 
   readonly details = signal<PersonDetailsRecord | undefined>(undefined);
+  readonly locations = signal<Location[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly dialogVisible = signal(false);
@@ -41,6 +45,7 @@ export class PersonDetails {
   private currentId = '';
 
   constructor() {
+    this.locationsService.getLocations().subscribe((locations) => this.locations.set(locations));
     this.route.paramMap.subscribe((params) => {
       const id = params.get('id');
       if (id) {
@@ -93,6 +98,10 @@ export class PersonDetails {
 
   employmentStatusLabel(status: EmploymentStatus): string {
     return this.transloco.translate(`people.${status}`);
+  }
+
+  locationName(locationId: string): string {
+    return this.locations().find((location) => location.id === locationId)?.name ?? locationId;
   }
 
   private load(id: string): void {

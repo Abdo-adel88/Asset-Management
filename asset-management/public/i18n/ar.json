@@ -207,6 +207,8 @@
             "department": "القسم",
             "jobTitle": "المسمى الوظيفي",
             "location": "الموقع",
+            "chooseLocation": "اختر الموقع",
+            "noLocations": "لا توجد مواقع متاحة. أضف موقعًا قبل حفظ بيانات الموظف.",
             "employmentStatus": "الحالة الوظيفية",
             "chooseEmploymentStatus": "اختر الحالة الوظيفية",
             "active": "على رأس العمل",

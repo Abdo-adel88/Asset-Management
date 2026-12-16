@@ -90,18 +90,26 @@
     </div>
 
     <div class="field">
-      <label for="person-location">{{ 'people.form.location' | transloco }} <span>*</span></label>
-      <input
-        id="person-location"
-        pInputText
-        formControlName="location"
+      <label id="person-location-label" for="person-location">
+        {{ 'people.form.location' | transloco }} <span>*</span>
+      </label>
+      <p-select
+        inputId="person-location"
+        formControlName="locationId"
+        [options]="locationOptions()"
+        optionLabel="name"
+        optionValue="id"
+        [placeholder]="'people.form.chooseLocation' | transloco"
         required
-        [class.invalid]="fieldInvalid('location')"
-        [attr.aria-invalid]="fieldInvalid('location')"
-        [attr.aria-describedby]="fieldInvalid('location') ? 'person-location-error' : null"
+        [class.invalid]="fieldInvalid('locationId')"
+        [attr.aria-invalid]="fieldInvalid('locationId')"
+        [attr.aria-describedby]="fieldInvalid('locationId') ? 'person-location-error' : null"
+        [ariaLabelledBy]="'person-location-label'"
       />
-      @if (fieldInvalid('location')) {
-        <small id="person-location-error" class="field-error">{{ fieldError('location') }}</small>
+      @if (locations().length === 0) {
+        <small class="field-error" role="status">{{ 'people.form.noLocations' | transloco }}</small>
+      } @else if (fieldInvalid('locationId')) {
+        <small id="person-location-error" class="field-error">{{ fieldError('locationId') }}</small>
       }
     </div>
 

@@ -207,6 +207,8 @@
             "department": "Department",
             "jobTitle": "Job title",
             "location": "Location",
+            "chooseLocation": "Choose location",
+            "noLocations": "No locations are available. Add a location before saving a person.",
             "employmentStatus": "Employment status",
             "chooseEmploymentStatus": "Choose employment status",
             "active": "Active",

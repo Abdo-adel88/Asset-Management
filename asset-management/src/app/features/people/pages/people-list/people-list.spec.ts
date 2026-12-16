@@ -10,6 +10,7 @@ import { ThemeService } from '../../../../core/theme.service';
 import { routes } from '../../../../app.routes';
 import { Person, PersonDirectoryRow, PeopleDirectory } from '../../models/person.model';
 import { PeopleService } from '../../services/people.service';
+import { LocationsService } from '../../../locations/services/locations.service';
 import { PeopleList } from './people-list';
 
 class PeopleListTestTranslocoLoader implements TranslocoLoader {
@@ -99,7 +100,7 @@ const person: Person = {
   email: 'ahmed@example.com',
   department: 'IT',
   jobTitle: 'Administrator',
-  location: 'Cairo',
+  locationId: 'loc-cairo',
   employmentStatus: 'active',
 };
 
@@ -117,13 +118,20 @@ const directory: PeopleDirectory = {
 
 describe('PeopleList', () => {
   let getDirectory: ReturnType<typeof vi.fn>;
+  let getLocations: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     getDirectory = vi.fn(() => of(directory));
+    getLocations = vi.fn(() => of([
+      { id: 'loc-cairo', name: 'Cairo' },
+      { id: 'loc-alexandria', name: 'Alexandria' },
+      { id: 'loc-new-cairo', name: 'New Cairo' },
+    ]));
     TestBed.configureTestingModule({
       imports: [PeopleList],
       providers: [
         { provide: PeopleService, useValue: { getDirectory } },
+        { provide: LocationsService, useValue: { getLocations } },
         provideRouter([]),
         { provide: LocaleService, useValue: { locale: signal<'en' | 'ar'>('en') } },
         provideTransloco({
@@ -173,14 +181,14 @@ describe('PeopleList', () => {
 
     page.onSearch('  ahmed ');
     page.onDepartmentsChange(['IT', 'HR']);
-    page.onLocationsChange(['Cairo']);
+    page.onLocationsChange(['loc-cairo']);
     page.onEmploymentStatusesChange(['active']);
     page.onHasAssignedAssetsChange('yes');
 
     expect(getDirectory).toHaveBeenLastCalledWith({
       search: '  ahmed ',
       departments: ['IT', 'HR'],
-      locations: ['Cairo'],
+      locations: ['loc-cairo'],
       employmentStatuses: ['active'],
       hasAssignedAssets: 'yes',
     });
@@ -247,6 +255,15 @@ describe('PeopleList', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('No people found');
   });
+
+  it('renders catalog location names while retaining IDs for location filters', () => {
+    const fixture = TestBed.createComponent(PeopleList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('tbody tr')?.textContent).toContain('Cairo');
+    expect(page.locationOptions()).toContainEqual({ label: 'Cairo', value: 'loc-cairo' });
+  });
 });
 
 describe('People navigation', () => {
@@ -260,6 +277,10 @@ describe('People navigation', () => {
         { provide: LocaleService, useValue: locale },
         { provide: ThemeService, useValue: theme },
         { provide: PeopleService, useValue: { getDirectory: () => of(directory) } },
+        {
+          provide: LocationsService,
+          useValue: { getLocations: () => of([{ id: 'loc-cairo', name: 'Cairo' }]) },
+        },
         provideTransloco({
           config: {
             availableLangs: ['en'],
