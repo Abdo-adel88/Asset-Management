@@ -106,7 +106,11 @@ describe('LocationsList', () => {
     fixture.componentInstance.onSearch('pending');
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.querySelector('.location-summary')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.summary-values')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.summary-state')?.textContent).toContain(
+      'Loading locations...',
+    );
   });
 
   it('does not show stale summary totals after a search fails', () => {
@@ -117,7 +121,43 @@ describe('LocationsList', () => {
     fixture.componentInstance.onSearch('failed');
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.querySelector('.location-summary')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.summary-values')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.summary-state')?.textContent).toContain(
+      'Unable to load locations.',
+    );
+  });
+
+  it('ignores stale directory responses and errors after a newer search succeeds', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    const olderRequest = new Subject<LocationDirectoryRow[]>();
+    const newerRequest = new Subject<LocationDirectoryRow[]>();
+    getDirectory.mockReturnValueOnce(olderRequest).mockReturnValueOnce(newerRequest);
+
+    page.onSearch('older');
+    page.onSearch('newer');
+    newerRequest.next([
+      { id: 'loc-newer', name: 'Newer result', assignedAssetsCount: 7, employeeCount: 4 },
+    ]);
+    olderRequest.next([
+      { id: 'loc-older', name: 'Older result', assignedAssetsCount: 2, employeeCount: 1 },
+    ]);
+    fixture.detectChanges();
+
+    expect(page.rows().map((row) => row.name)).toEqual(['Newer result']);
+    expect(fixture.nativeElement.querySelectorAll('.summary-value')[1].textContent.trim()).toBe('7');
+    expect(page.loading()).toBe(false);
+    expect(page.error()).toBe('');
+
+    olderRequest.error(new Error('stale failure'));
+    fixture.detectChanges();
+
+    expect(page.rows().map((row) => row.name)).toEqual(['Newer result']);
+    expect(fixture.nativeElement.querySelectorAll('.summary-value')[1].textContent.trim()).toBe('7');
+    expect(page.loading()).toBe(false);
+    expect(page.error()).toBe('');
   });
 
   it('renders the table inside its horizontal scroll wrapper', () => {

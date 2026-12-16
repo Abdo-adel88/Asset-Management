@@ -25,6 +25,7 @@ import { LocationsService } from '../../services/locations.service';
 })
 export class LocationsList {
   private readonly locationsService = inject(LocationsService);
+  private directoryRequestId = 0;
 
   readonly search = signal('');
   readonly rows = signal<LocationDirectoryRow[]>([]);
@@ -172,14 +173,17 @@ export class LocationsList {
   }
 
   private loadDirectory(): void {
+    const requestId = ++this.directoryRequestId;
     this.loading.set(true);
     this.error.set('');
     this.locationsService.getDirectory(this.search()).subscribe({
       next: (rows) => {
+        if (requestId !== this.directoryRequestId) return;
         this.rows.set(rows);
         this.loading.set(false);
       },
       error: () => {
+        if (requestId !== this.directoryRequestId) return;
         this.rows.set([]);
         this.loading.set(false);
         this.error.set('locations.loadError');
