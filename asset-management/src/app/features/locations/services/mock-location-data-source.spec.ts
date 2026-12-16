@@ -38,7 +38,15 @@ describe('MockLocationDataSource', () => {
     const updated = await firstValueFrom(source.updateLocation(created.id, '  October  '));
     expect(updated).toEqual({ id: 'loc-1', name: 'October' });
 
-    await expect(firstValueFrom(source.deleteLocation(created.id))).resolves.toBeUndefined();
+    let emitted = false;
+    let completed = false;
+    source.deleteLocation(created.id).subscribe({
+      next: () => (emitted = true),
+      complete: () => (completed = true),
+    });
+
+    expect(emitted).toBe(false);
+    expect(completed).toBe(true);
     const locations = await firstValueFrom(source.getLocations());
     expect(locations.find((location) => location.id === created.id)).toBeUndefined();
   });

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { Location } from '../models/location.model';
 import { LocationDataSource } from './location-data-source';
 
@@ -62,7 +62,7 @@ export class MockLocationDataSource implements LocationDataSource {
     }
 
     this.locations = this.locations.filter((location) => location.id !== id);
-    return of(undefined);
+    return EMPTY;
   }
 
   isNameAvailable(name: string, excludedId?: string): Observable<boolean> {
