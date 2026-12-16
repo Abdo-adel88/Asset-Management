@@ -28,4 +28,34 @@ describe('MockAssetDataSource', () => {
     expect(after?.status).toBe(before?.status);
     expect(anotherAfter).toEqual(anotherBefore);
   });
+
+  it('filters assets by stable location ID', async () => {
+    const source = TestBed.inject(MockAssetDataSource);
+    const result = await firstValueFrom(
+      source.getAssets({
+        search: '',
+        filters: {
+          categories: [],
+          statuses: [],
+          criticalities: [],
+          locations: ['loc-cairo'],
+          departments: [],
+          conditions: [],
+        },
+        sortField: 'name',
+        sortOrder: 'asc',
+        page: 1,
+        pageSize: 10,
+      }),
+    );
+
+    expect(result.total).toBe(5);
+    expect(result.items.map((asset) => asset.id)).toEqual([
+      'asset-4',
+      'asset-1',
+      'asset-8',
+      'asset-5',
+      'asset-10',
+    ]);
+  });
 });

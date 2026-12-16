@@ -1,7 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, combineLatest, map } from 'rxjs';
 import { Asset } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE } from '../../assets/services/asset-data-source';
+import { LocationsService } from '../../locations/services/locations.service';
+import { Location } from '../../locations/models/location.model';
 import {
   DashboardAttentionItem,
   DashboardDistributionItem,
@@ -11,10 +13,11 @@ import {
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private readonly dataSource = inject(ASSET_DATA_SOURCE);
+  private readonly locationsService = inject(LocationsService);
 
   getDashboard(referenceDate = new Date()): Observable<DashboardView> {
-    return this.dataSource
-      .getAssets({
+    return combineLatest([
+      this.dataSource.getAssets({
         search: '',
         filters: {
           categories: [],
@@ -28,11 +31,12 @@ export class DashboardService {
         sortOrder: 'desc',
         page: 1,
         pageSize: 1000,
-      })
-      .pipe(map((page) => this.buildView(page.items, referenceDate)));
+      }),
+      this.locationsService.getLocations(),
+    ]).pipe(map(([page, locations]) => this.buildView(page.items, locations, referenceDate)));
   }
 
-  private buildView(assets: Asset[], referenceDate: Date): DashboardView {
+  private buildView(assets: Asset[], locations: Location[], referenceDate: Date): DashboardView {
     const total = assets.length;
     const inUse = assets.filter((asset) => asset.status === 'assigned').length;
     const attention = this.buildAttention(assets, referenceDate);
@@ -55,7 +59,7 @@ export class DashboardService {
         percentage: total === 0 ? 0 : Math.round((inUse / total) * 100),
       },
       distribution: {
-        locations: this.buildDistribution(assets, 'location', total),
+        locations: this.buildLocationDistribution(assets, locations, total),
         categories: this.buildDistribution(assets, 'category', total),
         departments: this.buildDistribution(assets, 'department', total),
       },
@@ -123,7 +127,7 @@ export class DashboardService {
 
   private buildDistribution(
     assets: Asset[],
-    field: 'location' | 'category' | 'department',
+    field: 'category' | 'department',
     total: number,
   ): DashboardDistributionItem[] {
     const counts = new Map<string, number>();
@@ -139,6 +143,27 @@ export class DashboardService {
         count,
         share: total === 0 ? 0 : Math.round((count / total) * 100),
         filterValue: label,
+      }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  }
+
+  private buildLocationDistribution(
+    assets: Asset[],
+    locations: Location[],
+    total: number,
+  ): DashboardView['distribution']['locations'] {
+    const counts = new Map<string, number>();
+    for (const asset of assets) {
+      counts.set(asset.locationId, (counts.get(asset.locationId) ?? 0) + 1);
+    }
+
+    const names = new Map(locations.map((location) => [location.id, location.name]));
+    return [...counts.entries()]
+      .map(([id, count]) => ({
+        label: names.get(id) ?? id,
+        count,
+        share: total === 0 ? 0 : Math.round((count / total) * 100),
+        filterValue: id,
       }))
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
   }

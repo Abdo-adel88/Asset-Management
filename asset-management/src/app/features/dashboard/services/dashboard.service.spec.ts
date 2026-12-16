@@ -1,72 +1,73 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { Asset } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE, AssetDataSource } from '../../assets/services/asset-data-source';
+import { LocationsService } from '../../locations/services/locations.service';
 import { DashboardService } from './dashboard.service';
 
 describe('DashboardService', () => {
-  it('derives overview, utilization, distributions, and attention from assets', () => {
-    const assets: Asset[] = [
+  it('derives overview, utilization, distributions, and attention from assets', async () => {
+    const assets = [
       {
         id: 'lost-1', assetTag: 'AST-1', name: 'Lost Laptop', category: 'Laptop',
         manufacturer: 'Dell', serialNumber: 'SN-1', status: 'lost', condition: 'good',
-        criticality: 'high', location: 'Cairo', department: 'IT',
+        criticality: 'high', locationId: 'loc-cairo', department: 'IT',
         purchaseDate: '2025-01-01', warrantyExpiry: '2028-01-01',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
       {
         id: 'maintenance-1', assetTag: 'AST-2', name: 'Maintenance Monitor', category: 'Monitor',
         manufacturer: 'HP', serialNumber: 'SN-2', status: 'maintenance', condition: 'good',
-        criticality: 'low', location: 'Cairo', department: 'Operations',
+        criticality: 'low', locationId: 'loc-cairo', department: 'Operations',
         purchaseDate: '2025-01-01', warrantyExpiry: '2028-01-01',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
       {
         id: 'damaged-1', assetTag: 'AST-3', name: 'Damaged Keyboard', category: 'Keyboard',
         manufacturer: 'Logitech', serialNumber: 'SN-3', status: 'assigned', condition: 'damaged',
-        criticality: 'medium', location: 'Cairo', department: 'IT',
+        criticality: 'medium', locationId: 'loc-cairo', department: 'IT',
         purchaseDate: '2025-01-01', warrantyExpiry: '2028-01-01',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
       {
         id: 'warranty-1', assetTag: 'AST-4', name: 'Warranty Laptop', category: 'Laptop',
         manufacturer: 'Lenovo', serialNumber: 'SN-4', status: 'assigned', condition: 'good',
-        criticality: 'high', location: 'Cairo', department: 'IT',
+        criticality: 'high', locationId: 'loc-cairo', department: 'IT',
         purchaseDate: '2025-01-01', warrantyExpiry: '2028-01-15',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
       {
         id: 'available-1', assetTag: 'AST-5', name: 'Available Monitor', category: 'Monitor',
         manufacturer: 'Acer', serialNumber: 'SN-5', status: 'available', condition: 'good',
-        criticality: 'low', location: 'Cairo', department: 'Operations',
+        criticality: 'low', locationId: 'loc-cairo', department: 'Operations',
         purchaseDate: '2025-01-01', warrantyExpiry: '2028-01-01',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
       {
         id: 'combined-1', assetTag: 'AST-6', name: 'Combined Warranty Monitor', category: 'Monitor',
         manufacturer: 'Acer', serialNumber: 'SN-6', status: 'available', condition: 'good',
-        criticality: 'low', location: 'Cairo', department: 'Operations',
+        criticality: 'low', locationId: 'loc-cairo', department: 'Operations',
         purchaseDate: '2025-01-01', warrantyExpiry: '2027-01-15',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
       {
         id: 'warranty-same-day', assetTag: 'AST-7', name: 'Same-Day Warranty Laptop',
         category: 'Laptop', manufacturer: 'Dell', serialNumber: 'SN-7', status: 'assigned',
-        condition: 'good', criticality: 'medium', location: 'Cairo', department: 'IT',
+        condition: 'good', criticality: 'medium', locationId: 'loc-cairo', department: 'IT',
         purchaseDate: '2025-01-01', warrantyExpiry: '2026-12-15',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
       {
         id: 'warranty-90-days', assetTag: 'AST-8', name: 'Ninety-Day Warranty Laptop',
         category: 'Laptop', manufacturer: 'Dell', serialNumber: 'SN-8', status: 'assigned',
-        condition: 'good', criticality: 'medium', location: 'Cairo', department: 'IT',
+        condition: 'good', criticality: 'medium', locationId: 'loc-cairo', department: 'IT',
         purchaseDate: '2025-01-01', warrantyExpiry: '2027-03-15',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
       {
         id: 'warranty-91-days', assetTag: 'AST-9', name: 'Ninety-One-Day Warranty Laptop',
         category: 'Laptop', manufacturer: 'Dell', serialNumber: 'SN-9', status: 'assigned',
-        condition: 'good', criticality: 'medium', location: 'Cairo', department: 'IT',
+        condition: 'good', criticality: 'medium', locationId: 'loc-cairo', department: 'IT',
         purchaseDate: '2025-01-01', warrantyExpiry: '2027-03-16',
         createdAt: '2025-01-01', updatedAt: '2025-01-01',
       },
@@ -80,11 +81,15 @@ describe('DashboardService', () => {
       providers: [
         DashboardService,
         { provide: ASSET_DATA_SOURCE, useValue: source },
+        {
+          provide: LocationsService,
+          useValue: { getLocations: () => of([{ id: 'loc-cairo', name: 'Cairo' }]) },
+        },
       ],
     });
 
     const service = TestBed.inject(DashboardService);
-    service.getDashboard(new Date(2026, 11, 15, 0, 0, 0, 0)).subscribe((view) => {
+    const view = await firstValueFrom(service.getDashboard(new Date(2026, 11, 15, 0, 0, 0, 0)));
       expect(view.overview).toEqual({
         total: 9, inUse: 5, available: 2, maintenance: 1, outOfService: 1,
       });
@@ -115,7 +120,8 @@ describe('DashboardService', () => {
         'dashboard.attentionWarranty',
         'dashboard.attentionUnassigned',
       ]);
-      expect(view.distribution.locations[0].label).toBe('Cairo');
-    });
+      expect(view.distribution.locations).toEqual([
+        expect.objectContaining({ label: 'Cairo', filterValue: 'loc-cairo' }),
+      ]);
   });
 });

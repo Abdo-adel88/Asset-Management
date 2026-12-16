@@ -9,6 +9,8 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ASSET_DATA_SOURCE } from '../../services/asset-data-source';
 import { LocaleService } from '../../../../core/locale.service';
 import { Asset } from '../../models/asset.model';
+import { LocationsService } from '../../../locations/services/locations.service';
+import { Location } from '../../../locations/models/location.model';
 
 @Component({
   imports: [
@@ -27,16 +29,23 @@ import { Asset } from '../../models/asset.model';
 export class AssetDetails {
   private readonly route = inject(ActivatedRoute);
   private readonly dataSource = inject(ASSET_DATA_SOURCE);
+  private readonly locationsService = inject(LocationsService);
   private readonly transloco = inject(TranslocoService);
   readonly locale = inject(LocaleService);
 
   readonly asset = signal<Asset | undefined>(undefined);
+  readonly locations = signal<Location[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly feedback = signal('');
   readonly dialogVisible = signal(false);
 
   constructor() {
+    this.locationsService.getLocations().subscribe({
+      next: (locations) => this.locations.set(locations),
+      error: () => this.locations.set([]),
+    });
+
     const id = this.route.snapshot.paramMap.get('id');
     if (id) this.load(id);
   }
@@ -70,6 +79,10 @@ export class AssetDetails {
     return this.transloco.translate(
       `assets.condition${condition.charAt(0).toUpperCase()}${condition.slice(1)}`,
     );
+  }
+
+  locationName(locationId: string): string {
+    return this.locations().find((location) => location.id === locationId)?.name ?? locationId;
   }
 
   statusSeverity(status: Asset['status']): 'success' | 'info' | 'warn' | 'danger' | 'secondary' {

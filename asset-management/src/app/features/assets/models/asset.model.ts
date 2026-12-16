@@ -18,7 +18,7 @@ export interface Asset {
     name: string;
   };
   department?: string;
-  location: string;
+  locationId: string;
   purchaseDate: string;
   purchaseCost?: number;
   warrantyExpiry?: string;

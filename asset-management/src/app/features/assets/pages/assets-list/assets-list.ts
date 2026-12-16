@@ -22,6 +22,8 @@ import {
   AssetStatus,
   AssetSummary,
 } from '../../models/asset.model';
+import { LocationsService } from '../../../locations/services/locations.service';
+import { Location } from '../../../locations/models/location.model';
 
 @Component({
   imports: [
@@ -45,6 +47,7 @@ import {
 })
 export class AssetsList {
   private readonly dataSource = inject(ASSET_DATA_SOURCE);
+  private readonly locationsService = inject(LocationsService);
   private readonly transloco = inject(TranslocoService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -58,6 +61,7 @@ export class AssetsList {
     retired: 0,
   });
   readonly assets = signal<Asset[]>([]);
+  readonly locations = signal<Location[]>([]);
   readonly total = signal(0);
   readonly loading = signal(true);
   readonly error = signal('');
@@ -109,7 +113,9 @@ export class AssetsList {
     'retired',
   ];
   private readonly criticalityValues: AssetCriticality[] = ['critical', 'high', 'medium', 'low'];
-  private readonly locationValues = ['Cairo', 'Alexandria', 'New Cairo'];
+  private locationsLoaded = false;
+  private queryParamsLoaded = false;
+  private pendingLocationValues: string[] = [];
   private readonly departmentValues = ['IT', 'HR', 'Finance', 'Marketing', 'Operations'];
   private readonly conditionValues: AssetCondition[] = ['new', 'good', 'fair', 'damaged'];
 
@@ -118,10 +124,28 @@ export class AssetsList {
     this.transloco.langChanges$.subscribe(() => this.buildTranslatedOptions());
     setTimeout(() => this.buildTranslatedOptions(), 0);
     this.loadSummary();
+    this.locationsService.getLocations().subscribe({
+      next: (locations) => {
+        this.locations.set(locations);
+        this.locationOptions.splice(
+          0,
+          this.locationOptions.length,
+          ...locations.map((location) => ({ label: location.name, value: location.id })),
+        );
+        this.locationsLoaded = true;
+        this.applyLocationFilters();
+      },
+      error: () => {
+        this.locations.set([]);
+        this.locationOptions.splice(0, this.locationOptions.length);
+        this.locationsLoaded = true;
+        this.applyLocationFilters();
+      },
+    });
     this.route.queryParamMap.subscribe((params) => {
       const statuses = params.getAll('status');
       const categories = params.getAll('category');
-      const locations = params.getAll('location');
+      this.pendingLocationValues = params.getAll('location');
       const departments = params.getAll('department');
 
       this.filters.update((value) => ({
@@ -132,7 +156,7 @@ export class AssetsList {
           ),
         ),
         categories,
-        locations,
+        locations: this.locationsLoaded ? this.resolveLocationIds(this.pendingLocationValues) : [],
         departments,
       }));
 
@@ -142,7 +166,8 @@ export class AssetsList {
       }
 
       this.page.set(1);
-      this.loadAssets();
+      this.queryParamsLoaded = true;
+      if (this.locationsLoaded) this.loadAssets();
     });
   }
 
@@ -253,6 +278,10 @@ export class AssetsList {
     return this.transloco.translate(`assets.category${keyMap[category] ?? category}`);
   }
 
+  locationName(locationId: string): string {
+    return this.locations().find((location) => location.id === locationId)?.name ?? locationId;
+  }
+
   statusSeverity(status: AssetStatus): 'success' | 'info' | 'warn' | 'danger' | 'secondary' {
     if (status === 'available') return 'success';
     if (status === 'assigned') return 'info';
@@ -333,11 +362,6 @@ export class AssetsList {
         value,
       })),
     );
-    this.locationOptions.splice(
-      0,
-      this.locationOptions.length,
-      ...this.locationValues.map((value) => ({ label: value, value })),
-    );
     this.departmentOptions.splice(
       0,
       this.departmentOptions.length,
@@ -373,5 +397,31 @@ export class AssetsList {
       departments: [],
       conditions: [],
     };
+  }
+
+  private applyLocationFilters(): void {
+    if (!this.queryParamsLoaded) return;
+
+    this.filters.update((value) => ({
+      ...value,
+      locations: this.resolveLocationIds(this.pendingLocationValues),
+    }));
+    this.loadAssets();
+  }
+
+  private resolveLocationIds(values: string[]): string[] {
+    const locations = this.locations();
+    const ids = new Set(locations.map((location) => location.id));
+    return [
+      ...new Set(
+        values.flatMap((value) => {
+          if (ids.has(value)) return [value];
+          const match = locations.find(
+            (location) => location.name.toLocaleLowerCase() === value.toLocaleLowerCase(),
+          );
+          return match ? [match.id] : [];
+        }),
+      ),
+    ];
   }
 }

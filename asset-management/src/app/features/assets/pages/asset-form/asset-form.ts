@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -8,6 +8,8 @@ import { SelectModule } from 'primeng/select';
 import { ASSET_DATA_SOURCE } from '../../services/asset-data-source';
 import { Asset, AssetCondition, AssetCriticality, AssetStatus } from '../../models/asset.model';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { LocationsService } from '../../../locations/services/locations.service';
+import { Location } from '../../../locations/models/location.model';
 
 @Component({
   imports: [
@@ -28,6 +30,7 @@ export class AssetForm {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dataSource = inject(ASSET_DATA_SOURCE);
+  private readonly locationsService = inject(LocationsService);
   private readonly transloco = inject(TranslocoService);
 
   readonly asset = input<Asset | null>(null);
@@ -39,6 +42,15 @@ export class AssetForm {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly success = signal('');
+  readonly locations = signal<Location[]>([]);
+  readonly locationsLoading = signal(true);
+  readonly locationLoadFailed = signal(false);
+  readonly locationCatalogEmpty = computed(
+    () => !this.locationsLoading() && this.locations().length === 0,
+  );
+  readonly saveDisabled = computed(
+    () => this.loading() || this.locationsLoading() || this.locations().length === 0,
+  );
 
   readonly categories = [
     'Laptop',
@@ -52,8 +64,6 @@ export class AssetForm {
   readonly statuses: AssetStatus[] = ['available', 'assigned', 'maintenance', 'lost', 'retired'];
   readonly conditions: AssetCondition[] = ['new', 'good', 'fair', 'damaged'];
   readonly criticalities: AssetCriticality[] = ['critical', 'high', 'medium', 'low'];
-  readonly locations = ['Cairo', 'Alexandria', 'New Cairo'];
-
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required]],
     assetTag: ['', [Validators.required]],
@@ -64,7 +74,7 @@ export class AssetForm {
     status: ['available' as AssetStatus, [Validators.required]],
     condition: ['good' as AssetCondition, [Validators.required]],
     criticality: ['medium' as AssetCriticality, [Validators.required]],
-    location: ['Cairo', [Validators.required]],
+    locationId: ['', [Validators.required]],
     department: [''],
     purchaseDate: ['', [Validators.required]],
     purchaseCost: [null as number | null],
@@ -73,6 +83,8 @@ export class AssetForm {
   });
 
   constructor() {
+    this.loadLocations();
+
     effect(() => {
       const asset = this.asset();
       if (asset) {
@@ -102,6 +114,13 @@ export class AssetForm {
   }
 
   submit(): void {
+    if (this.locationsLoading() || this.locations().length === 0) {
+      if (this.locationLoadFailed()) {
+        this.error.set(this.transloco.translate('assetForm.locationLoadError'));
+      }
+      return;
+    }
+
     this.error.set('');
     this.success.set('');
 
@@ -196,5 +215,20 @@ export class AssetForm {
   fieldInvalid(name: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[name];
     return control.invalid && (control.dirty || control.touched);
+  }
+
+  private loadLocations(): void {
+    this.locationsService.getLocations().subscribe({
+      next: (locations) => {
+        this.locations.set(locations);
+        this.locationsLoading.set(false);
+      },
+      error: () => {
+        this.locations.set([]);
+        this.locationLoadFailed.set(true);
+        this.locationsLoading.set(false);
+        this.error.set(this.transloco.translate('assetForm.locationLoadError'));
+      },
+    });
   }
 }

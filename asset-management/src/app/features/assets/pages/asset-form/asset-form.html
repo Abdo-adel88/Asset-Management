@@ -121,11 +121,18 @@
         <label
           ><span>{{ 'assets.location' | transloco }} *</span
           ><p-select
-            formControlName="location"
-            [options]="locations"
+            formControlName="locationId"
+            [options]="locations()"
+            optionLabel="name"
+            optionValue="id"
             [style]="{ width: '100%' }"
+            [disabled]="locationsLoading() || locations().length === 0"
             [ariaLabel]="'assets.location' | transloco"
-        /></label>
+        />
+          @if (locationCatalogEmpty()) {
+            <small class="form-alert error">{{ 'assetForm.noLocations' | transloco }}</small>
+          }
+        </label>
         <label
           ><span>{{ 'assets.department' | transloco }}</span
           ><input pInputText formControlName="department"
@@ -177,6 +184,7 @@
         icon="pi pi-check"
         type="submit"
         [loading]="loading()"
+        [disabled]="saveDisabled()"
       />
     </div>
   </form>

@@ -228,7 +228,7 @@
               <code>{{ asset.serialNumber }}</code>
             </td>
             <td>{{ asset.assignedTo?.name || ('common.unassigned' | transloco) }}</td>
-            <td>{{ asset.location }}</td>
+            <td>{{ locationName(asset.locationId) }}</td>
             <td>
               <span class="criticality" [class]="asset.criticality">{{
                 criticalityLabel(asset.criticality)

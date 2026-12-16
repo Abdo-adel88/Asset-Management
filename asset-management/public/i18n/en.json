@@ -136,6 +136,8 @@
         "futurePurchase": "Purchase Date cannot be in the future.",
         "duplicateTag": "Asset Tag already exists.",
         "loadError": "Unable to load asset for editing.",
+        "locationLoadError": "Unable to load locations. Please try again.",
+        "noLocations": "No locations are available. Add a location before saving an asset.",
         "saveError": "Unable to save asset.",
         "created": "Asset created successfully.",
         "updated": "Asset updated successfully."

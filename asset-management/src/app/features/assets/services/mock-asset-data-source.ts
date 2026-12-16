@@ -19,7 +19,7 @@ export class MockAssetDataSource implements AssetDataSource {
       criticality: 'high',
       assignedTo: { id: 'emp-1', name: 'Ahmed Hassan' },
       department: 'IT',
-      location: 'Cairo',
+      locationId: 'loc-cairo',
       purchaseDate: '2025-03-10',
       purchaseCost: 3200,
       warrantyExpiry: '2027-03-10',
@@ -38,7 +38,7 @@ export class MockAssetDataSource implements AssetDataSource {
       condition: 'new',
       criticality: 'medium',
       department: 'IT',
-      location: 'New Cairo',
+      locationId: 'loc-new-cairo',
       purchaseDate: '2026-01-15',
       purchaseCost: 2800,
       warrantyExpiry: '2028-01-15',
@@ -57,7 +57,7 @@ export class MockAssetDataSource implements AssetDataSource {
       condition: 'good',
       criticality: 'low',
       department: 'Operations',
-      location: 'Alexandria',
+      locationId: 'loc-alexandria',
       purchaseDate: '2024-08-20',
       purchaseCost: 620,
       warrantyExpiry: '2027-08-20',
@@ -76,7 +76,7 @@ export class MockAssetDataSource implements AssetDataSource {
       condition: 'damaged',
       criticality: 'critical',
       department: 'IT',
-      location: 'Cairo',
+      locationId: 'loc-cairo',
       purchaseDate: '2022-12-05',
       purchaseCost: 9800,
       warrantyExpiry: '2026-12-20',
@@ -96,7 +96,7 @@ export class MockAssetDataSource implements AssetDataSource {
       criticality: 'high',
       assignedTo: { id: 'emp-2', name: 'Sara Ibrahim' },
       department: 'HR',
-      location: 'Cairo',
+      locationId: 'loc-cairo',
       purchaseDate: '2025-09-12',
       purchaseCost: 1450,
       warrantyExpiry: '2026-12-30',
@@ -115,7 +115,7 @@ export class MockAssetDataSource implements AssetDataSource {
       condition: 'fair',
       criticality: 'medium',
       department: 'Finance',
-      location: 'Alexandria',
+      locationId: 'loc-alexandria',
       purchaseDate: '2021-02-14',
       purchaseCost: 2100,
       warrantyExpiry: '2024-02-14',
@@ -134,7 +134,7 @@ export class MockAssetDataSource implements AssetDataSource {
       condition: 'good',
       criticality: 'medium',
       department: 'Operations',
-      location: 'New Cairo',
+      locationId: 'loc-new-cairo',
       purchaseDate: '2024-11-03',
       purchaseCost: 1100,
       warrantyExpiry: '2027-11-03',
@@ -153,7 +153,7 @@ export class MockAssetDataSource implements AssetDataSource {
       condition: 'new',
       criticality: 'critical',
       department: 'IT',
-      location: 'Cairo',
+      locationId: 'loc-cairo',
       purchaseDate: '2026-02-05',
       purchaseCost: 12500,
       warrantyExpiry: '2029-02-05',
@@ -173,7 +173,7 @@ export class MockAssetDataSource implements AssetDataSource {
       criticality: 'high',
       assignedTo: { id: 'emp-3', name: 'Omar Khaled' },
       department: 'Marketing',
-      location: 'Alexandria',
+      locationId: 'loc-alexandria',
       purchaseDate: '2025-04-25',
       purchaseCost: 980,
       warrantyExpiry: '2027-04-25',
@@ -192,7 +192,7 @@ export class MockAssetDataSource implements AssetDataSource {
       condition: 'damaged',
       criticality: 'low',
       department: 'Finance',
-      location: 'Cairo',
+      locationId: 'loc-cairo',
       purchaseDate: '2023-06-17',
       purchaseCost: 860,
       warrantyExpiry: '2026-06-17',
@@ -220,7 +220,7 @@ export class MockAssetDataSource implements AssetDataSource {
     if (query.filters.criticalities.length)
       items = items.filter((asset) => query.filters.criticalities.includes(asset.criticality));
     if (query.filters.locations.length)
-      items = items.filter((asset) => query.filters.locations.includes(asset.location));
+      items = items.filter((asset) => query.filters.locations.includes(asset.locationId));
     if (query.filters.departments.length)
       items = items.filter((asset) => query.filters.departments.includes(asset.department ?? ''));
     if (query.filters.conditions.length)
