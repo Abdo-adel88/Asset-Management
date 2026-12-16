@@ -28,6 +28,9 @@
   background: var(--surface);
 }
 
+.table-scroll-wrapper { overflow-x: auto; }
+.table-scroll-wrapper > p-table { min-width: 640px; }
+
 .toolbar { padding: 12px; border-bottom: 1px solid var(--border); }
 .search-box { min-height: 40px; position: relative; display: flex; align-items: center; }
 .search-box > i { position: absolute; inset-inline-start: 12px; color: var(--text-tertiary); }

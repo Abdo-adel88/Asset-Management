@@ -69,6 +69,26 @@ describe('LocationsList', () => {
     expect(fixture.nativeElement.textContent).toContain('3');
   });
 
+  it('renders the table inside its horizontal scroll wrapper', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.table-scroll-wrapper table')).not.toBeNull();
+  });
+
+  it('shows no-search-results state when the search has no matches', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    getDirectory.mockReturnValueOnce(of([]));
+
+    page.onSearch('missing');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('No locations found');
+    expect(fixture.nativeElement.textContent).not.toContain('No locations yet');
+  });
+
   it('searches and clears search', () => {
     const fixture = TestBed.createComponent(LocationsList);
     const page = fixture.componentInstance;
@@ -108,6 +128,19 @@ describe('LocationsList', () => {
     expect(page.saveError()).toBe('locations.duplicateName');
   });
 
+  it('keeps a generic save error visible', () => {
+    createLocation.mockReturnValue(throwError(() => new Error('offline')));
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    page.openCreateDialog();
+    page.form.controls.name.setValue('Giza');
+    page.save();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.save-error')?.textContent).toContain('Unable to save location.');
+  });
+
   it('requires a trimmed name', () => {
     const fixture = TestBed.createComponent(LocationsList);
     const page = fixture.componentInstance;
@@ -140,6 +173,18 @@ describe('LocationsList', () => {
     expect(page.deleteError()).toBe('locations.inUse');
   });
 
+  it('keeps a generic delete error visible', () => {
+    deleteLocation.mockReturnValue(throwError(() => new Error('offline')));
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    page.openDeleteDialog(rows[1]);
+    page.confirmDelete();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.delete-error')?.textContent).toContain('Unable to delete location.');
+  });
+
   it('shows retryable load errors and clears them after retry', () => {
     getDirectory.mockReturnValueOnce(throwError(() => new Error('offline')));
     const fixture = TestBed.createComponent(LocationsList);
@@ -151,7 +196,7 @@ describe('LocationsList', () => {
     expect(page.error()).toBe('');
   });
 
-  it('shows empty and no-results states', () => {
+  it('shows the empty-catalog state', () => {
     getDirectory.mockReturnValue(of([]));
     const fixture = TestBed.createComponent(LocationsList);
     fixture.detectChanges();
