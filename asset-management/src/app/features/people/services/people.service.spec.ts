@@ -70,12 +70,12 @@ describe('PeopleService', () => {
       id: 'asset-a', assetTag: 'A-1', name: 'Laptop', category: 'Laptop', manufacturer: 'Dell',
       serialNumber: 'S-1', status: 'assigned', condition: 'good', criticality: 'high',
       assignedTo: { id: 'emp-a', name: 'Different Display Name' },
-      location: 'Cairo', purchaseDate: '2025-01-01', createdAt: '2025-01-01', updatedAt: '2025-01-01',
+      locationId: 'loc-cairo', purchaseDate: '2025-01-01', createdAt: '2025-01-01', updatedAt: '2025-01-01',
     }, {
       id: 'asset-b', assetTag: 'A-2', name: 'Monitor', category: 'Monitor', manufacturer: 'Dell',
       serialNumber: 'S-2', status: 'assigned', condition: 'good', criticality: 'medium',
       assignedTo: { id: 'emp-a', name: 'Taylor One' }, purchaseCost: 500,
-      location: 'Cairo', purchaseDate: '2025-01-01', createdAt: '2025-01-01', updatedAt: '2025-01-01',
+      locationId: 'loc-cairo', purchaseDate: '2025-01-01', createdAt: '2025-01-01', updatedAt: '2025-01-01',
     }];
     configureCustomSources(people, assets);
     const directory = await firstValueFrom(TestBed.inject(PeopleService).getDirectory(emptyQuery));

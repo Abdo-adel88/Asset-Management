@@ -77,7 +77,7 @@ const asset: Asset = {
   condition: 'good',
   criticality: 'high',
   assignedTo: { id: 'person-1', name: 'Ahmed Hassan' },
-  location: 'Cairo',
+  locationId: 'loc-cairo',
   purchaseDate: '2025-01-01',
   purchaseCost: 4500,
   createdAt: '2025-01-01',
