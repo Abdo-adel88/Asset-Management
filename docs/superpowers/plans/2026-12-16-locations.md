@@ -48,6 +48,8 @@ Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
 | `asset-management/src/app/features/locations/services/mock-location-data-source.spec.ts` | Location source CRUD and uniqueness tests. |
 | `asset-management/src/app/features/locations/services/locations.service.spec.ts` | Location service validation, aggregation, and deletion-guard tests. |
 | `asset-management/src/app/features/assets/models/asset.model.ts` | Asset location reference and filter IDs. |
+| `asset-management/src/app/features/assets/services/get-all-assets.ts` | Fetch every asset page for aggregate consumers. |
+| `asset-management/src/app/features/assets/services/get-all-assets.spec.ts` | Multi-page asset aggregation coverage. |
 | `asset-management/src/app/features/assets/services/mock-asset-data-source.ts` | Seed locations, filter by location ID, and asset records. |
 | `asset-management/src/app/features/assets/services/mock-asset-data-source.spec.ts` | Asset filtering regression coverage. |
 | `asset-management/src/app/features/assets/pages/asset-form/asset-form.ts` and `.html` | Catalog-backed asset location selection. |
@@ -231,9 +233,32 @@ Expected: all tests pass, build exits 0. Report the existing initial-bundle budg
 - [x] **Step 9: Verify in the browser** that `/locations` loads, seeded counts match assets and People, create/rename updates selection labels, in-use delete is blocked, unused delete succeeds, asset/Dashboard legacy name links still filter correctly, and Arabic RTL has no clipped table controls.
 - [x] **Step 10: Commit** the Locations page, routes, navigation, translations, and tests.
 
+## Task 6: Read All Asset Pages in Aggregate Views
+
+**Files:**
+- Create: `asset-management/src/app/features/assets/services/get-all-assets.ts`
+- Create: `asset-management/src/app/features/assets/services/get-all-assets.spec.ts`
+- Modify: `asset-management/src/app/features/locations/services/locations.service.ts` and `.spec.ts`
+- Modify: `asset-management/src/app/features/dashboard/services/dashboard.service.ts` and `.spec.ts`
+- Modify: `asset-management/src/app/features/people/services/people.service.ts` and `.spec.ts`
+- Modify: `asset-management/src/app/app.routes.spec.ts`
+
+**Requirements:**
+- Aggregate consumers read every result page from `AssetDataSource`, preserving each consumer's existing filters and sort order.
+- Requests remain bounded to 1000 records per page and continue until the source-reported total is covered.
+- Location counts and the delete guard, Dashboard totals/distributions, and People assigned-asset counts/details include assets beyond the first page.
+- Route tests assert `/locations` is registered before the wildcard redirect.
+
+- [x] **Step 1: Add failing tests** proving the shared asset-page reader combines two pages, a second-page asset blocks location deletion, Dashboard totals and location distribution include second-page assets, People assigned-asset calculations include second-page assignments, and route tests enforce Locations-before-wildcard order.
+- [x] **Step 2: Run focused RED tests** and confirm they expose first-page-only aggregation or missing route-order coverage.
+- [x] **Step 3: Implement a shared paginated asset reader** that requests 1000-row pages sequentially until the source-reported total is covered and propagates source errors.
+- [x] **Step 4: Use the reader** in LocationsService, DashboardService, and PeopleService without changing their query semantics or result ordering.
+- [x] **Step 5: Run the helper and all affected service tests, the complete suite, and the build.**
+- [x] **Step 6: Commit** the helper, consumer updates, pagination tests, and route-order assertion.
+
 ## Plan Self-Review
 
-- **Spec coverage:** Catalog CRUD and duplicate prevention: Tasks 1 and 5. Stable IDs and forms/views: Tasks 2 and 3. Usage counts and protected deletion: Task 4. Route, shell, localization, states, RTL/LTR, and browser validation: Task 5. Legacy URL compatibility: Task 2.
+- **Spec coverage:** Catalog CRUD and duplicate prevention: Tasks 1 and 5. Stable IDs and forms/views: Tasks 2 and 3. Usage counts and protected deletion: Tasks 4 and 6. Route, shell, localization, states, RTL/LTR, and browser validation: Task 5. Legacy URL compatibility: Task 2.
 - **Placeholder scan:** No TBD/TODO implementation steps; each task names files, expected behavior, and focused commands.
-- **Type consistency:** The single stored reference is `locationId`; Asset and People query filters contain IDs; location directory counts use those IDs; Dashboard labels use catalog names and filter values use IDs.
+- **Type consistency:** The single stored reference is `locationId`; Asset and People query filters contain IDs; location directory counts use all asset pages and all People; Dashboard labels use catalog names and filter values use IDs.
 - **Execution boundary:** Implementation is proceeding on `feat/locations`. The design spec is committed at `14f83d2`; prior People table changes are isolated in `e3f8b6d`, and unrelated `.vscode/` content remains out of scope.
