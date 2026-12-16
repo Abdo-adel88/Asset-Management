@@ -12,6 +12,8 @@ import { ASSET_DATA_SOURCE } from './features/assets/services/asset-data-source'
 import { MockAssetDataSource } from './features/assets/services/mock-asset-data-source';
 import { PEOPLE_DATA_SOURCE } from './features/people/services/people-data-source';
 import { MockPeopleDataSource } from './features/people/services/mock-people-data-source';
+import { LOCATION_DATA_SOURCE } from './features/locations/services/location-data-source';
+import { MockLocationDataSource } from './features/locations/services/mock-location-data-source';
 import { TranslocoHttpLoader } from './core/transloco.loader';
 
 registerLocaleData(localeEn, 'en');
@@ -40,5 +42,6 @@ export const appConfig: ApplicationConfig = {
     }),
     { provide: ASSET_DATA_SOURCE, useExisting: MockAssetDataSource },
     { provide: PEOPLE_DATA_SOURCE, useExisting: MockPeopleDataSource },
+    { provide: LOCATION_DATA_SOURCE, useExisting: MockLocationDataSource },
   ],
 };
