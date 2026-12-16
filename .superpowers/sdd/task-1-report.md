@@ -1,94 +1,75 @@
-# Task 1 Report
+# Task 1 Report: Location Catalog and Mock CRUD
 
 ## Implemented
 
-- Added `asset-management/src/app/features/dashboard/models/dashboard.model.ts` with dashboard view, overview, attention, utilization, distribution, and distribution-item types.
-- Added `asset-management/src/app/features/dashboard/services/dashboard.service.spec.ts` with the specified calculation test.
-- Added `asset-management/src/app/features/dashboard/services/dashboard.service.ts` implementing dashboard data retrieval and derived calculations.
+- Added the `Location` model.
+- Added the `LocationDataSource` contract and `LOCATION_DATA_SOURCE` injection token.
+- Added `MockLocationDataSource` with seeded Cairo, Alexandria, and New Cairo records.
+- Implemented cloned reads, create/update/delete, incrementing IDs, normalized duplicate checks, and missing-ID errors.
+- Added `LocationsService` with trimmed names, required-name validation, uniqueness checks, and CRUD delegation.
+- Provided `MockLocationDataSource` through `LOCATION_DATA_SOURCE` in `app.config.ts`.
 
 ## TDD Evidence
 
-- Failing run: `ng test --watch=false --include="src/app/features/dashboard/services/dashboard.service.spec.ts"`
-- Initial failure: application bundle failed because `./dashboard.service` did not exist.
-- Passing run: `ng test --watch=false --include="src/app/features/dashboard/services/dashboard.service.spec.ts"`
-- Exact passing result:
+### RED: Mock source
 
-```text
-> Building...
-√ Building...
-Application bundle generation complete.
+Command:
 
- RUN v5.1.2 D:/Asset-Management/.worktrees/dashboard/asset-management
+`ng.cmd test --watch=false --include src/app/features/locations/services/mock-location-data-source.spec.ts`
 
- Test Files  1 passed (1)
- Tests       1 passed (1)
- Duration    3.53s (environment 73%, setup 24%, tests 2%, transform 1%, worker 1%)
-```
+Expected RED result: exit 1. The source test failed because `mock-location-data-source.ts` did not exist, producing `Could not resolve "./mock-location-data-source"` and TS2307.
 
-Note: the `pnpm` wrapper was unavailable because Corepack could not resolve `C:\Program Files\nodejs\node_modules\corepack\dist\pnpm.js`; the same targeted test was run with the installed global `ng` CLI.
+### GREEN: Mock source
 
-## Verification
+Command:
 
-- The targeted dashboard service test passes.
-- Implementation is limited to Task 1 files.
-- Current branch: `feat/dashboard`.
+`ng.cmd test --watch=false --include src/app/features/locations/services/mock-location-data-source.spec.ts`
 
-## Task 1 Fix
+Result: exit 0; 1 test file passed and 5 tests passed.
 
-- Moved warranty-expiry evaluation ahead of the available/unassigned branch in `asset-management/src/app/features/dashboard/services/dashboard.service.ts`.
-- Preserved attention priority: lost, maintenance, damaged, warranty, unassigned.
-- Updated the Dashboard service fixture to use an available, unassigned asset with warranty expiry `2027-01-15`, within 90 days of the `2026-12-15` reference date.
-- Added assertions that the fixture receives `warranty` attention and does not receive `unassigned` attention.
+### RED: Locations service
 
-## Fix Verification
+Command:
 
-- Focused test command:
+`ng.cmd test --watch=false --include src/app/features/locations/services/locations.service.spec.ts`
 
-```text
-.\node_modules\.bin\ng.cmd test --watch=false --include="src/app/features/dashboard/services/dashboard.service.spec.ts"
-```
+Expected RED result: exit 1. The service test failed because `locations.service.ts` did not exist, producing `Could not resolve "./locations.service"` and TS2307.
 
-- Test evidence:
+### GREEN: Focused source and service
 
-```text
-> Building...
-√ Building...
-Application bundle generation complete. [3.350 seconds] - 2026-12-15T12:28:03.202Z
+Command:
 
- RUN  v5.1.2 D:/Asset-Management/.worktrees/dashboard/asset-management
+`ng.cmd test --watch=false --include src/app/features/locations/services/mock-location-data-source.spec.ts --include src/app/features/locations/services/locations.service.spec.ts`
 
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  14:28:03
-   Duration  3.99s (environment 75%, setup 20%, transform 2%, tests 1%)
-```
+Result: exit 0; 2 test files passed and 8 tests passed.
 
-## Remaining Task 1 Test Gap
+## Complete Suite
 
-- Updated `dashboard.service.spec.ts` with separate assets for lost, maintenance, damaged, warranty, and available/unassigned attention reasons.
-- Asserted the exact ordered attention reasons: `['lost', 'maintenance', 'damaged', 'warranty', 'unassigned']`.
-- Preserved the overview, utilization, and location-distribution assertions with values matching the five-asset fixture.
+Command:
 
-## Verification Evidence
+`ng.cmd test --watch=false`
 
-- Ran from `asset-management` with the local Angular CLI:
+Result: exit 0; 13 test files passed and 48 tests passed.
 
-```text
-.\node_modules\.bin\ng.cmd test --watch=false --include="src/app/features/dashboard/services/dashboard.service.spec.ts"
-```
+## Files Changed for Task 1
 
-- Result: `Test Files 1 passed (1)` and `Tests 1 passed (1)`.
+- `asset-management/src/app/features/locations/models/location.model.ts`
+- `asset-management/src/app/features/locations/services/location-data-source.ts`
+- `asset-management/src/app/features/locations/services/mock-location-data-source.ts`
+- `asset-management/src/app/features/locations/services/mock-location-data-source.spec.ts`
+- `asset-management/src/app/features/locations/services/locations.service.ts`
+- `asset-management/src/app/features/locations/services/locations.service.spec.ts`
+- `asset-management/src/app/app.config.ts`
 
-## Combined Precedence Test
+Existing People table changes and unrelated untracked files were not staged or committed.
 
-- Added a distinct `available` fixture with no `assignedTo` and warranty expiry `2027-01-15`, within 90 days of the `2026-12-15` reference date.
-- Kept a separate available/unassigned fixture to preserve the `unassigned` reason; moved the other warranty fixture outside the 90-day window.
-- Asserted the exact ordered reasons remain `['lost', 'maintenance', 'damaged', 'warranty', 'unassigned']`, and the combined fixture appears once with reason `warranty`.
-- Preserved overview, utilization, and location-distribution assertions, updating overview/utilization values for the added fixture.
-- Ran from `asset-management`:
+## Review Finding Fix: Empty Deletion Completion
 
-```text
-.\node_modules\.bin\ng.cmd test --watch=false --include="src/app/features/dashboard/services/dashboard.service.spec.ts"
-```
+- Updated `MockLocationDataSource.deleteLocation()` to return RxJS `EMPTY` after removing the record, so successful deletion completes without emitting.
+- Updated the source spec to assert that successful deletion emits no `next` value and does complete; it still verifies the record is removed.
 
-- Result: `Test Files 1 passed (1)` and `Tests 1 passed (1)`.
+### TDD Evidence
+
+**RED:** Ran `ng.cmd test --watch=false --include src/app/features/locations/services/mock-location-data-source.spec.ts`. The focused test failed because deletion emitted a value (`expected true to be false`); 1 test failed and 4 passed.
+
+**GREEN:** Applied the `EMPTY` return and reran the same command. Result: exit 0; 1 test file passed and all 5 tests passed.

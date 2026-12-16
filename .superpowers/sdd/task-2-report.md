@@ -1,42 +1,83 @@
-# Task 2 Report
+# Task 2 Report — Assets and Dashboard Location IDs
 
-## Implemented
+## Status
 
-- Added the lazy `/dashboard` route and `DASHBOARD_ROUTES`.
-- Added the standalone `Dashboard` component with loading, retryable error, and empty states.
-- Added the dashboard template for overview metrics, needs-attention assets, utilization, and location/category/department distributions.
-- Added responsive dashboard SCSS using existing CSS variables and 5/2/1-column responsive overview grids.
-- Added the Dashboard route and sidebar navigation in the application shell.
-- Added metric and distribution links to supported Assets filters and the Add Asset route state.
+Implemented and committed on `feat/locations`.
 
-## Verification
+- Commit: `b15b9f8` — `feat: migrate assets to location IDs`
+- Commit contains only the 16 files listed in the Task 2 brief.
+- Required trailer included: `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`
 
-- Ran: `.\node_modules\.bin\ng.cmd build`
-- Result: production build completed successfully.
-- Existing warning: initial bundle size is 832.27 kB, exceeding the 600 kB configured budget by 232.27 kB.
-- Verified the dashboard lazy chunk and routes are generated in the build output.
-- Ran `git diff --check`; no whitespace errors found.
+## TDD Evidence
 
-## Scope
+### RED — tests first
 
-- Task 2 only. Task 3 Assets query/`add=true` integration, Task 4 dashboard translations, and Task 5 final verification were not implemented.
+Added the asset data-source, form, list, details, and Dashboard location tests before changing production code. Focused runs failed on the old string-based behavior:
 
-## Concerns
+- `mock-asset-data-source.spec.ts`: expected 5 `loc-cairo` assets, received 0.
+- `asset-form.spec.ts`: submit still sent `location: "Cairo"` instead of `locationId`; an empty catalog still allowed a save.
+- `assets-list.spec.ts`: filter options used city names as values and `?location=Cairo` remained `"Cairo"` instead of resolving to `loc-cairo`.
+- `asset-details.spec.ts`: resolving `loc-cairo` returned `undefined` instead of `"Cairo"`.
+- `dashboard.service.spec.ts`: location distribution was empty instead of carrying the catalog label and stable filter ID. The first async assertion was then rewritten to await the observable; the clean RED run showed the expected assertion failure.
 
-- Dashboard translation keys remain Task 4 scope and are not present in the Task 2 branch.
-- Task 3 is required for `/assets?add=true` and dashboard metric/distribution query parameters to update the Assets list.
+The later-added tests additionally cover catalog-load errors, the empty-catalog/save-disabled state, and mixed repeated ID/name query parameters.
 
-## Breadcrumb Finding Fix
+### GREEN — implementation and verification
 
-- Replaced the hard-coded Assets breadcrumb with the active route's existing locale key: `/dashboard` shows `shell.dashboard`; other supported app routes show `shell.assets`.
-- Left route definitions and sidebar navigation unchanged.
-- Added `src/app/app.breadcrumb.spec.ts` to cover switching between Dashboard and Assets breadcrumb keys.
+- Initial focused pass had one test-only ordering mismatch in the expected sorted asset IDs; corrected the expectation and reran.
+- Final focused command: `ng test --watch=false` with the five Task 2 spec includes — **5 files, 10 tests passed**.
+- Full suite, run once before commit: `ng test --watch=false` — **16 files, 56 tests passed**.
+- `tsc --noEmit -p tsconfig.spec.json` — passed.
+- Parsed both translation JSON files — passed.
+- `ng build` — passed; reports the existing initial-bundle budget warning (838.25 kB against a 600 kB budget).
+- `git diff --check` on the Task 2 files — passed.
 
-## Fix Verification
+## Committed Files
 
-- Confirmed the new breadcrumb test failed before the fix (`breadcrumbKey` was undefined), then passed after the fix.
-- Ran: `.\node_modules\.bin\ng.cmd test --watch=false --include=src/app/app.breadcrumb.spec.ts`
-- Result: 1 test passed.
-- Ran: `.\node_modules\.bin\ng.cmd build`
-- Result: production build completed successfully; dashboard and assets lazy chunks were generated.
-- Existing budget warning remains: initial bundle is 832.43 kB, 232.43 kB over the configured 600 kB warning budget.
+1. `asset-management/src/app/features/assets/models/asset.model.ts`
+2. `asset-management/src/app/features/assets/services/mock-asset-data-source.ts`
+3. `asset-management/src/app/features/assets/services/mock-asset-data-source.spec.ts`
+4. `asset-management/src/app/features/assets/pages/asset-form/asset-form.ts`
+5. `asset-management/src/app/features/assets/pages/asset-form/asset-form.html`
+6. `asset-management/src/app/features/assets/pages/asset-form/asset-form.spec.ts`
+7. `asset-management/src/app/features/assets/pages/assets-list/assets-list.ts`
+8. `asset-management/src/app/features/assets/pages/assets-list/assets-list.html`
+9. `asset-management/src/app/features/assets/pages/assets-list/assets-list.spec.ts`
+10. `asset-management/src/app/features/assets/pages/asset-details/asset-details.ts`
+11. `asset-management/src/app/features/assets/pages/asset-details/asset-details.html`
+12. `asset-management/src/app/features/assets/pages/asset-details/asset-details.spec.ts`
+13. `asset-management/src/app/features/dashboard/services/dashboard.service.ts`
+14. `asset-management/src/app/features/dashboard/services/dashboard.service.spec.ts`
+15. `asset-management/public/i18n/en.json`
+16. `asset-management/public/i18n/ar.json`
+
+## Excluded and Remaining Worktree Changes
+
+Only the 16 files above were staged and committed. Existing People alignment changes, `app.routes.spec.ts`, `.vscode/`, docs, and SDD state were not staged or committed.
+
+Two test-fixture-only updates remain unstaged and uncommitted because the Asset model contract change otherwise prevents the complete spec suite from type-checking:
+
+- `asset-management/src/app/features/people/services/people.service.spec.ts`
+- `asset-management/src/app/features/people/pages/person-details/person-details.spec.ts`
+
+These only replace nested Asset fixture `location` values with `locationId: 'loc-cairo'`; People production code and migration behavior were not changed.
+
+## Concern
+
+When an asset contains a location ID absent from the catalog, list/details/Dashboard currently fall back to displaying that raw ID so the value remains visible. The brief does not specify orphan-ID display behavior; confirm if a different fallback is preferred.
+
+## Review Finding Resolution
+
+Updated the two People-side nested Asset fixtures from `location: 'Cairo'` to `locationId: 'loc-cairo'`.
+
+Only these fixture hunks were staged and committed:
+
+- `asset-management/src/app/features/people/services/people.service.spec.ts`: two nested Asset fixtures.
+- `asset-management/src/app/features/people/pages/person-details/person-details.spec.ts`: the shared Asset fixture.
+
+The pre-existing People table-alignment test hunk in `person-details.spec.ts` and all other People changes were left unstaged and uncommitted.
+
+- Commit: `1101dd4` — `test(people): update asset location fixtures`
+- Trailer: `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`
+- Full-suite verification: `npm run test -- --watch=false` — **16 test files passed, 56 tests passed** (18.47s).
+- Note: `pnpm test -- --watch=false` could not start because the installed Corepack `pnpm.js` path is missing; the same full suite passed through the npm script.

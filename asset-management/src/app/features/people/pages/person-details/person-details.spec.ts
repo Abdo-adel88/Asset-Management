@@ -148,6 +148,8 @@ describe('PersonDetails', () => {
   it('renders assigned asset rows with cells aligned to their headers', async () => {
     await harness.navigateByUrl('/people/person-1', PersonDetails);
 
+    expect(harness.routeNativeElement?.querySelector('.assets-table-scroll p-table')).toBeTruthy();
+
     const table = harness.routeNativeElement?.querySelector('p-table');
     const headers = table?.querySelectorAll('thead th');
     const cells = table?.querySelector('tbody tr')?.querySelectorAll('td');

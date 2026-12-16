@@ -1,4 +1,16 @@
 <form [formGroup]="form" (ngSubmit)="submit()" class="person-form">
+  @if (locationLoadError()) {
+    <div class="form-alert location-load-error" role="alert">
+      {{ 'people.form.locationLoadError' | transloco }}
+      <p-button
+        type="button"
+        [label]="'common.retry' | transloco"
+        icon="pi pi-refresh"
+        (onClick)="retryLocations()"
+      />
+    </div>
+  }
+
   @if (error()) {
     <div class="form-alert" role="alert">{{ error() }}</div>
   }
@@ -100,13 +112,14 @@
         optionLabel="name"
         optionValue="id"
         [placeholder]="'people.form.chooseLocation' | transloco"
+        [disabled]="!locationsReady()"
         required
         [class.invalid]="fieldInvalid('locationId')"
         [attr.aria-invalid]="fieldInvalid('locationId')"
         [attr.aria-describedby]="fieldInvalid('locationId') ? 'person-location-error' : null"
         [ariaLabelledBy]="'person-location-label'"
       />
-      @if (locations().length === 0) {
+      @if (locationsLoaded() && locations().length === 0 && !locationLoadError()) {
         <small class="field-error" role="status">{{ 'people.form.noLocations' | transloco }}</small>
       } @else if (fieldInvalid('locationId')) {
         <small id="person-location-error" class="field-error">{{ fieldError('locationId') }}</small>
@@ -161,6 +174,7 @@
       [label]="'common.save' | transloco"
       icon="pi pi-check"
       [loading]="loading()"
+      [disabled]="!locationsReady()"
     />
   </div>
 </form>

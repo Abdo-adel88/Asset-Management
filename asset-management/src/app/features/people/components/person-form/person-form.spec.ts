@@ -10,7 +10,7 @@ import { PersonForm } from './person-form';
 class PersonFormTestTranslocoLoader implements TranslocoLoader {
   getTranslation(): Observable<Translation> {
     return of({
-      common: { cancel: 'Cancel', save: 'Save' },
+      common: { cancel: 'Cancel', save: 'Save', retry: 'Retry' },
       people: {
         form: {
           required: 'Required field.',
@@ -25,6 +25,7 @@ class PersonFormTestTranslocoLoader implements TranslocoLoader {
           jobTitle: 'Job title',
           location: 'Location',
           chooseLocation: 'Choose location',
+          locationLoadError: 'Unable to load locations.',
           noLocations: 'No locations are available. Add a location before saving a person.',
           employmentStatus: 'Employment status',
           chooseEmploymentStatus: 'Choose employment status',
@@ -206,17 +207,56 @@ describe('PersonForm', () => {
     expect(createPerson).toHaveBeenCalledWith(validFormValue);
   });
 
-  it('shows a localized empty-catalog state and does not allow free-text location input', () => {
+  it('shows a load error, blocks unlinked submission, and recovers after retry', () => {
+    getLocations
+      .mockReturnValueOnce(throwError(() => new Error('offline')))
+      .mockReturnValueOnce(of([{ id: 'loc-cairo', name: 'Cairo' }]));
+    const fixture = TestBed.createComponent(PersonForm);
+    const form = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+      'Unable to load locations.',
+    );
+    expect(fixture.nativeElement.querySelector('.location-load-error button')?.textContent).toContain(
+      'Retry',
+    );
+    expect(fixture.nativeElement.querySelector('button[type="submit"]')?.disabled).toBe(true);
+
+    form.form.setValue(validFormValue);
+    form.submit();
+    expect(createPerson).not.toHaveBeenCalled();
+    expect(updatePerson).not.toHaveBeenCalled();
+
+    fixture.nativeElement.querySelector('.location-load-error button').click();
+    fixture.detectChanges();
+
+    expect(getLocations).toHaveBeenCalledTimes(2);
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('button[type="submit"]')?.disabled).toBe(false);
+    form.submit();
+    expect(createPerson).toHaveBeenCalledWith(validFormValue);
+  });
+
+  it('shows a separate empty-catalog state and blocks unlinked submission', () => {
     getLocations.mockReturnValue(of([]));
     const fixture = TestBed.createComponent(PersonForm);
+    const form = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain(
       'No locations are available. Add a location before saving a person.',
     );
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.location-load-error')).toBeNull();
     expect(
       fixture.nativeElement.querySelector('p-select[formcontrolname="locationId"]'),
     ).toBeTruthy();
     expect(fixture.nativeElement.querySelector('input[formcontrolname="locationId"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('button[type="submit"]')?.disabled).toBe(true);
+
+    form.form.setValue(validFormValue);
+    form.submit();
+    expect(createPerson).not.toHaveBeenCalled();
   });
 });

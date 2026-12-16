@@ -164,6 +164,8 @@ describe('PeopleList', () => {
     const fixture = TestBed.createComponent(PeopleList);
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.querySelector('.people-table-scroll p-table')).toBeTruthy();
+
     const table = fixture.nativeElement.querySelector('p-table');
     const headers = table?.querySelectorAll('thead th');
     const cells = table?.querySelector('tbody tr')?.querySelectorAll('td');

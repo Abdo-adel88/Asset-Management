@@ -134,6 +134,13 @@ dd a:hover,
   grid-column: 1 / -1;
 }
 
+.assets-table-scroll {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 td strong {
   color: var(--text-primary);
 }

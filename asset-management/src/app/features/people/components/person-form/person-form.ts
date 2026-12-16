@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
@@ -39,6 +39,16 @@ export class PersonForm {
   readonly employmentStatuses: EmploymentStatus[] = ['active', 'inactive'];
   readonly locations = signal<Location[]>([]);
   readonly locationOptions = signal<Array<{ name: string; id: string }>>([]);
+  readonly locationsLoading = signal(true);
+  readonly locationsLoaded = signal(false);
+  readonly locationLoadError = signal(false);
+  readonly locationsReady = computed(
+    () =>
+      this.locationsLoaded() &&
+      !this.locationsLoading() &&
+      !this.locationLoadError() &&
+      this.locations().length > 0,
+  );
 
   readonly form = this.fb.nonNullable.group({
     employeeId: ['', Validators.required],
@@ -51,10 +61,7 @@ export class PersonForm {
   });
 
   constructor() {
-    this.locationsService.getLocations().subscribe((locations) => {
-      this.locations.set(locations);
-      this.locationOptions.set(locations.map(({ id, name }) => ({ id, name })));
-    });
+    this.loadLocations();
 
     effect(() => {
       const person = this.person();
@@ -77,6 +84,10 @@ export class PersonForm {
 
   submit(): void {
     this.error.set('');
+
+    if (!this.locationsReady()) {
+      return;
+    }
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -124,5 +135,29 @@ export class PersonForm {
     const control = this.form.controls[name];
     const key = control.hasError('email') ? 'people.form.invalidEmail' : 'people.form.required';
     return this.transloco.translate(key);
+  }
+
+  retryLocations(): void {
+    this.loadLocations();
+  }
+
+  private loadLocations(): void {
+    this.locationsLoading.set(true);
+    this.locationLoadError.set(false);
+    this.locationsLoaded.set(false);
+    this.locationsService.getLocations().subscribe({
+      next: (locations) => {
+        this.locations.set(locations);
+        this.locationOptions.set(locations.map(({ id, name }) => ({ id, name })));
+        this.locationsLoading.set(false);
+        this.locationsLoaded.set(true);
+      },
+      error: () => {
+        this.locations.set([]);
+        this.locationOptions.set([]);
+        this.locationsLoading.set(false);
+        this.locationLoadError.set(true);
+      },
+    });
   }
 }

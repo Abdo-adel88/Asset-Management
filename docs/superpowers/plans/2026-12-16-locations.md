@@ -256,9 +256,29 @@ Expected: all tests pass, build exits 0. Report the existing initial-bundle budg
 - [x] **Step 5: Run the helper and all affected service tests, the complete suite, and the build.**
 - [x] **Step 6: Commit** the helper, consumer updates, pagination tests, and route-order assertion.
 
+## Task 7: Preserve People Responsiveness and Location-Load Errors
+
+**Files:**
+- Modify: `asset-management/src/app/features/people/pages/people-list/people-list.html`, `.scss`, and `.spec.ts`
+- Modify: `asset-management/src/app/features/people/pages/person-details/person-details.html`, `.scss`, and `.spec.ts`
+- Modify: `asset-management/src/app/features/people/components/person-form/person-form.ts`, `.html`, and `.spec.ts`
+- Modify: `asset-management/public/i18n/en.json` and `ar.json`
+
+**Requirements:**
+- Keep the People directory and employee asset table horizontally scrollable at narrow widths without expanding the document or clipping controls.
+- Distinguish a failed location-catalog request from a genuinely empty catalog in the Person form.
+- Show localized load-error and retry feedback, keep saving disabled until locations load successfully, and never submit an unlinked person after catalog-load failure.
+
+- [ ] **Step 1: Add failing tests** for People list/details table scroll wrappers, and for PersonForm showing a location-load error, blocking save, and recovering after retry.
+- [ ] **Step 2: Run focused RED tests** and confirm the wrappers and load-error state are absent.
+- [ ] **Step 3: Add scroll wrappers** around both wide People tables with horizontal overflow and preserve existing table widths/alignment.
+- [ ] **Step 4: Add PersonForm location loading/error state** with localized retry, explicit empty-catalog messaging, and save/select guards while loading or failed.
+- [ ] **Step 5: Run focused People tests, the complete suite, and the build; verify both tables at 375px in browser and verify the form retry path.**
+- [ ] **Step 6: Commit** the People responsive wrappers, location-load handling, translations, and tests.
+
 ## Plan Self-Review
 
-- **Spec coverage:** Catalog CRUD and duplicate prevention: Tasks 1 and 5. Stable IDs and forms/views: Tasks 2 and 3. Usage counts and protected deletion: Tasks 4 and 6. Route, shell, localization, states, RTL/LTR, and browser validation: Task 5. Legacy URL compatibility: Task 2.
+- **Spec coverage:** Catalog CRUD and duplicate prevention: Tasks 1 and 5. Stable IDs and forms/views: Tasks 2 and 3. Usage counts and protected deletion: Tasks 4 and 6. Route, shell, localization, states, RTL/LTR, and browser validation: Tasks 5 and 7. Legacy URL compatibility: Task 2.
 - **Placeholder scan:** No TBD/TODO implementation steps; each task names files, expected behavior, and focused commands.
 - **Type consistency:** The single stored reference is `locationId`; Asset and People query filters contain IDs; location directory counts use all asset pages and all People; Dashboard labels use catalog names and filter values use IDs.
 - **Execution boundary:** Implementation is proceeding on `feat/locations`. The design spec is committed at `14f83d2`; prior People table changes are isolated in `e3f8b6d`, and unrelated `.vscode/` content remains out of scope.

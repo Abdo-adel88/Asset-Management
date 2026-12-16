@@ -209,6 +209,7 @@
             "jobTitle": "المسمى الوظيفي",
             "location": "الموقع",
             "chooseLocation": "اختر الموقع",
+            "locationLoadError": "تعذر تحميل المواقع. يرجى المحاولة مرة أخرى.",
             "noLocations": "لا توجد مواقع متاحة. أضف موقعًا قبل حفظ بيانات الموظف.",
             "employmentStatus": "الحالة الوظيفية",
             "chooseEmploymentStatus": "اختر الحالة الوظيفية",

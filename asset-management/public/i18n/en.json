@@ -209,6 +209,7 @@
             "jobTitle": "Job title",
             "location": "Location",
             "chooseLocation": "Choose location",
+            "locationLoadError": "Unable to load locations. Please try again.",
             "noLocations": "No locations are available. Add a location before saving a person.",
             "employmentStatus": "Employment status",
             "chooseEmploymentStatus": "Choose employment status",

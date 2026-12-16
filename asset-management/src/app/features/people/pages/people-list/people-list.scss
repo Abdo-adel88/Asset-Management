@@ -99,6 +99,13 @@
   background: var(--surface);
 }
 
+.people-table-scroll {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .toolbar {
   display: grid;
   gap: 12px;
