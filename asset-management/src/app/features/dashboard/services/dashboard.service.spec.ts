@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of } from 'rxjs';
-import { Asset } from '../../assets/models/asset.model';
+import { Asset, AssetQuery } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE, AssetDataSource } from '../../assets/services/asset-data-source';
 import { LocationsService } from '../../locations/services/locations.service';
 import { DashboardService } from './dashboard.service';
@@ -124,4 +124,65 @@ describe('DashboardService', () => {
         expect.objectContaining({ label: 'Cairo', filterValue: 'loc-cairo' }),
       ]);
   });
+
+  it('includes second-page assets in dashboard totals and location distribution', async () => {
+    const firstPage = Array.from({ length: 1000 }, (_, index) =>
+      makeAsset(`asset-${index}`, 'loc-cairo'),
+    );
+    const secondPage = [makeAsset('asset-second-page', 'loc-alexandria')];
+    const source = {
+      getAssets: vi.fn((query: AssetQuery) => of({
+        items: query.page === 1 ? firstPage : secondPage,
+        total: 1001,
+        page: query.page,
+        pageSize: 1000,
+      })),
+    } as Partial<AssetDataSource>;
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        DashboardService,
+        { provide: ASSET_DATA_SOURCE, useValue: source },
+        {
+          provide: LocationsService,
+          useValue: { getLocations: () => of([
+            { id: 'loc-cairo', name: 'Cairo' },
+            { id: 'loc-alexandria', name: 'Alexandria' },
+          ]) },
+        },
+      ],
+    });
+
+    const view = await firstValueFrom(TestBed.inject(DashboardService).getDashboard());
+
+    expect(view.overview.total).toBe(1001);
+    expect(view.assets).toHaveLength(1001);
+    expect(view.distribution.locations).toEqual([
+      { label: 'Cairo', count: 1000, share: 100, filterValue: 'loc-cairo' },
+      { label: 'Alexandria', count: 1, share: 0, filterValue: 'loc-alexandria' },
+    ]);
+    expect(source.getAssets).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ page: 2, pageSize: 1000, sortOrder: 'desc' }),
+    );
+  });
 });
+
+function makeAsset(id: string, locationId: string): Asset {
+  return {
+    id,
+    assetTag: id,
+    name: id,
+    category: 'Laptop',
+    manufacturer: 'Test',
+    serialNumber: id,
+    status: 'available',
+    condition: 'good',
+    criticality: 'low',
+    locationId,
+    purchaseDate: '2025-01-01',
+    createdAt: '2025-01-01',
+    updatedAt: '2025-01-01',
+  };
+}

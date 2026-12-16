@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { Asset } from '../../assets/models/asset.model';
+import { Asset, AssetQuery } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE, AssetDataSource } from '../../assets/services/asset-data-source';
 import { MockAssetDataSource } from '../../assets/services/mock-asset-data-source';
 import { PeopleQuery, Person } from '../models/person.model';
@@ -130,6 +130,28 @@ describe('PeopleService', () => {
     await expect(firstValueFrom(service.getPersonDetails('missing'))).resolves.toBeUndefined();
   });
 
+  it('counts and returns assigned assets found on later pages', async () => {
+    TestBed.resetTestingModule();
+    const person: Person = {
+      id: 'emp-late', employeeId: 'EMP-LATE', name: 'Late Asset Owner',
+      email: 'late@example.com', department: 'IT', jobTitle: 'Analyst',
+      locationId: 'loc-cairo', employmentStatus: 'active',
+    };
+    const firstPage = Array.from({ length: 1000 }, (_, index) => ({
+      ...makeAssignedAsset(`asset-${index}`, 'another-person'),
+    }));
+    const secondPage = [makeAssignedAsset('asset-late', person.id)];
+    configureCustomSources([person], firstPage, [firstPage, secondPage]);
+
+    const service = TestBed.inject(PeopleService);
+    const directory = await firstValueFrom(service.getDirectory(emptyQuery));
+    const details = await firstValueFrom(service.getPersonDetails(person.id));
+
+    expect(directory.people[0].assignedAssetsCount).toBe(1);
+    expect(details?.assignedAssetsCount).toBe(1);
+    expect(details?.assets.map((asset) => asset.id)).toEqual(['asset-late']);
+  });
+
   it('returns explicit duplicate identity errors and never creates duplicates', async () => {
     const service = TestBed.inject(PeopleService);
     await expect(firstValueFrom(service.createPerson({
@@ -193,7 +215,7 @@ describe('PeopleService', () => {
   });
 });
 
-function configureCustomSources(people: Person[], assets: Asset[]): void {
+function configureCustomSources(people: Person[], assets: Asset[], pages?: Asset[][]): void {
   const peopleSource = {
     getPeople: () => of(people),
     getPerson: (id: string) => of(people.find((person) => person.id === id)),
@@ -202,7 +224,12 @@ function configureCustomSources(people: Person[], assets: Asset[]): void {
     isIdentityAvailable: () => of(true),
   } as PeopleDataSource;
   const assetSource = {
-    getAssets: () => of({ items: assets, total: assets.length, page: 1, pageSize: 1000 }),
+    getAssets: (query: AssetQuery) => of({
+      items: pages?.[query.page - 1] ?? assets,
+      total: pages?.reduce((total, page) => total + page.length, 0) ?? assets.length,
+      page: query.page,
+      pageSize: 1000,
+    }),
   } as Partial<AssetDataSource>;
   TestBed.configureTestingModule({
     providers: [
@@ -211,4 +238,23 @@ function configureCustomSources(people: Person[], assets: Asset[]): void {
       { provide: ASSET_DATA_SOURCE, useValue: assetSource },
     ],
   });
+}
+
+function makeAssignedAsset(id: string, personId: string): Asset {
+  return {
+    id,
+    assetTag: id,
+    name: id,
+    category: 'Laptop',
+    manufacturer: 'Test',
+    serialNumber: id,
+    status: 'assigned',
+    condition: 'good',
+    criticality: 'low',
+    assignedTo: { id: personId, name: personId },
+    locationId: 'loc-cairo',
+    purchaseDate: '2025-01-01',
+    createdAt: '2025-01-01',
+    updatedAt: '2025-01-01',
+  };
 }

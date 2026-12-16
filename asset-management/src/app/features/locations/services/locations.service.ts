@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, combineLatest, map, switchMap, throwError } from 'rxjs';
 import { ASSET_DATA_SOURCE } from '../../assets/services/asset-data-source';
+import { getAllAssets } from '../../assets/services/get-all-assets';
 import { PEOPLE_DATA_SOURCE } from '../../people/services/people-data-source';
 import { Location, LocationDirectoryRow } from '../models/location.model';
 import { LOCATION_DATA_SOURCE } from './location-data-source';
@@ -18,7 +19,7 @@ export class LocationsService {
   getDirectory(search: string): Observable<LocationDirectoryRow[]> {
     return combineLatest([
       this.getLocations(),
-      this.assetSource.getAssets({
+      getAllAssets(this.assetSource, {
         search: '',
         filters: {
           categories: [],
@@ -35,9 +36,9 @@ export class LocationsService {
       }),
       this.peopleSource.getPeople(),
     ]).pipe(
-      map(([locations, assetPage, people]) => {
+      map(([locations, assets, people]) => {
         const assetCounts = new Map<string, number>();
-        for (const asset of assetPage.items) {
+        for (const asset of assets) {
           assetCounts.set(asset.locationId, (assetCounts.get(asset.locationId) ?? 0) + 1);
         }
 

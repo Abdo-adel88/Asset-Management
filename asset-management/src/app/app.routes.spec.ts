@@ -10,8 +10,11 @@ describe('app routes', () => {
 
   it('registers the Locations route before the wildcard redirect', () => {
     const locationsRoute = routes.find(({ path }) => path === 'locations');
+    const locationsIndex = routes.indexOf(locationsRoute!);
+    const wildcardIndex = routes.findIndex(({ path }) => path === '**');
 
     expect(locationsRoute).toBeDefined();
     expect(locationsRoute?.loadChildren).toBeDefined();
+    expect(locationsIndex).toBeLessThan(wildcardIndex);
   });
 });

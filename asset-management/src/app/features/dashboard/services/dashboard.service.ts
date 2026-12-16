@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, combineLatest, map } from 'rxjs';
 import { Asset } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE } from '../../assets/services/asset-data-source';
+import { getAllAssets } from '../../assets/services/get-all-assets';
 import { LocationsService } from '../../locations/services/locations.service';
 import { Location } from '../../locations/models/location.model';
 import {
@@ -17,7 +18,7 @@ export class DashboardService {
 
   getDashboard(referenceDate = new Date()): Observable<DashboardView> {
     return combineLatest([
-      this.dataSource.getAssets({
+      getAllAssets(this.dataSource, {
         search: '',
         filters: {
           categories: [],
@@ -33,7 +34,7 @@ export class DashboardService {
         pageSize: 1000,
       }),
       this.locationsService.getLocations(),
-    ]).pipe(map(([page, locations]) => this.buildView(page.items, locations, referenceDate)));
+    ]).pipe(map(([assets, locations]) => this.buildView(assets, locations, referenceDate)));
   }
 
   private buildView(assets: Asset[], locations: Location[], referenceDate: Date): DashboardView {

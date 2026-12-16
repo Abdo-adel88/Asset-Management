@@ -3,6 +3,7 @@ import { Observable, combineLatest, switchMap, throwError } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Asset } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE } from '../../assets/services/asset-data-source';
+import { getAllAssets } from '../../assets/services/get-all-assets';
 import {
   PeopleDirectory,
   PeopleQuery,
@@ -20,10 +21,10 @@ export class PeopleService {
   getDirectory(query: PeopleQuery): Observable<PeopleDirectory> {
     return combineLatest([
       this.peopleSource.getPeople(),
-      this.assetSource.getAssets(this.unfilteredAssetQuery()),
+      getAllAssets(this.assetSource, this.unfilteredAssetQuery()),
     ]).pipe(
-      map(([people, page]) => {
-        const assetMap = this.buildAssetMap(page.items);
+      map(([people, assets]) => {
+        const assetMap = this.buildAssetMap(assets);
         const rows = people.map((person) => this.toDirectoryRow(person, assetMap));
         const summary = {
           total: rows.length,
@@ -42,11 +43,11 @@ export class PeopleService {
   getPersonDetails(id: string): Observable<PersonDetails | undefined> {
     return combineLatest([
       this.peopleSource.getPerson(id),
-      this.assetSource.getAssets(this.unfilteredAssetQuery()),
+      getAllAssets(this.assetSource, this.unfilteredAssetQuery()),
     ]).pipe(
-      map(([person, page]) => {
+      map(([person, assets]) => {
         if (!person) return undefined;
-        const assetMap = this.buildAssetMap(page.items);
+        const assetMap = this.buildAssetMap(assets);
         return {
           ...this.toDirectoryRow(person, assetMap),
           assets: assetMap.get(person.id) ?? [],

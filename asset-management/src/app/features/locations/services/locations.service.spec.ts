@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, lastValueFrom, of } from 'rxjs';
 import { vi } from 'vitest';
-import { Asset } from '../../assets/models/asset.model';
+import { Asset, AssetPage, AssetQuery } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE, AssetDataSource } from '../../assets/services/asset-data-source';
 import { Person } from '../../people/models/person.model';
 import { PEOPLE_DATA_SOURCE, PeopleDataSource } from '../../people/services/people-data-source';
@@ -118,6 +118,29 @@ describe('LocationsService', () => {
       .toContain('loc-cairo');
   });
 
+  it('rejects deletion when an asset on the second page references the location', async () => {
+    const firstPage = Array.from({ length: 1000 }, (_, index) =>
+      makeAsset(`asset-other-${index}`, 'loc-alexandria'),
+    );
+    const secondPage = [makeAsset('asset-cairo-second-page', 'loc-cairo')];
+    const pages: AssetPage[] = [
+      { items: firstPage, total: 1001, page: 1, pageSize: 1000 },
+      { items: secondPage, total: 1001, page: 2, pageSize: 1000 },
+    ];
+    const { service, assetSource } = configureSources(
+      [],
+      [makePerson('person-alexandria', 'loc-alexandria', 'active')],
+      pages,
+    );
+
+    await expect(lastValueFrom(service.deleteLocation('loc-cairo')))
+      .rejects.toThrow('Location is in use');
+    expect(assetSource.getAssets).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ page: 2, pageSize: 1000, sortOrder: 'desc' }),
+    );
+  });
+
   it('rejects deletion when only an employee references the location', async () => {
     const { service } = configureSources(
       [makeAsset('asset-alexandria', 'loc-alexandria')],
@@ -140,11 +163,13 @@ describe('LocationsService', () => {
   });
 });
 
-function configureSources(assets: Asset[], people: Person[]) {
+function configureSources(assets: Asset[], people: Person[], pages?: AssetPage[]) {
   TestBed.resetTestingModule();
   const assetSource: Pick<AssetDataSource, 'getAssets'> = {
-    getAssets: vi.fn().mockReturnValue(
-      of({ items: assets, total: assets.length, page: 1, pageSize: 1000 }),
+    getAssets: vi.fn((query: AssetQuery) =>
+      of(pages?.[query.page - 1] ?? {
+        items: assets, total: assets.length, page: query.page, pageSize: 1000,
+      }),
     ),
   };
   const peopleSource: Pick<PeopleDataSource, 'getPeople'> = {
