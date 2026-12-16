@@ -146,63 +146,60 @@
           />
         </div>
       } @else {
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>{{ 'people.employeeId' | transloco }}</th>
-                <th>{{ 'people.name' | transloco }}</th>
-                <th>{{ 'people.email' | transloco }}</th>
-                <th>{{ 'people.department' | transloco }}</th>
-                <th>{{ 'people.jobTitle' | transloco }}</th>
-                <th>{{ 'people.location' | transloco }}</th>
-                <th>{{ 'people.status' | transloco }}</th>
-                <th>{{ 'people.assetCount' | transloco }}</th>
-                <th>{{ 'people.assetValue' | transloco }}</th>
-                <th>{{ 'people.actions' | transloco }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (person of data.people; track person.id) {
-                <tr>
-                  <td>
-                    <strong>{{ person.employeeId }}</strong>
-                  </td>
-                  <td>
-                    <a class="person-link" [routerLink]="['/people', person.id]">
-                      {{ person.name }}
-                    </a>
-                  </td>
-                  <td>{{ person.email }}</td>
-                  <td>{{ person.department }}</td>
-                  <td>{{ person.jobTitle }}</td>
-                  <td>{{ person.location }}</td>
-                  <td>
-                    <span class="status" [class]="person.employmentStatus">
-                      {{ statusLabel(person.employmentStatus) }}
-                    </span>
-                  </td>
-                  <td>{{ person.assignedAssetsCount }}</td>
-                  <td>
-                    {{ person.recordedAssetValue | number: '1.0-0' : locale.locale() }}
-                    @if (person.hasPartialAssetValue) {
-                      <small class="partial-value">{{ 'people.partialValue' | transloco }}</small>
-                    }
-                  </td>
-                  <td>
-                    <p-button
-                      [label]="'common.edit' | transloco"
-                      icon="pi pi-pencil"
-                      severity="secondary"
-                      [text]="true"
-                      (onClick)="openEditDialog(person)"
-                    />
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <p-table [value]="data.people" [tableStyle]="{ 'min-width': '1180px' }">
+          <ng-template #header>
+            <tr>
+              <th>{{ 'people.employeeId' | transloco }}</th>
+              <th>{{ 'people.name' | transloco }}</th>
+              <th>{{ 'people.email' | transloco }}</th>
+              <th>{{ 'people.department' | transloco }}</th>
+              <th>{{ 'people.jobTitle' | transloco }}</th>
+              <th>{{ 'people.location' | transloco }}</th>
+              <th>{{ 'people.status' | transloco }}</th>
+              <th>{{ 'people.assetCount' | transloco }}</th>
+              <th>{{ 'people.assetValue' | transloco }}</th>
+              <th>{{ 'people.actions' | transloco }}</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-person>
+            <tr>
+              <td>
+                <strong>{{ person.employeeId }}</strong>
+              </td>
+              <td>
+                <a class="person-link" [routerLink]="['/people', person.id]">
+                  {{ person.name }}
+                </a>
+              </td>
+              <td>{{ person.email }}</td>
+              <td>{{ person.department }}</td>
+              <td>{{ person.jobTitle }}</td>
+              <td>{{ person.location }}</td>
+              <td>
+                <span class="status" [class]="person.employmentStatus">
+                  {{ statusLabel(person.employmentStatus) }}
+                </span>
+              </td>
+              <td>{{ person.assignedAssetsCount }}</td>
+              <td>
+                {{ person.recordedAssetValue | number: '1.0-0' : locale.locale() }}
+                @if (person.hasPartialAssetValue) {
+                  <small class="partial-value">{{ 'people.partialValue' | transloco }}</small>
+                }
+              </td>
+              <td>
+                <p-button
+                  [label]="'common.edit' | transloco"
+                  icon="pi pi-pencil"
+                  severity="secondary"
+                  [text]="true"
+                  [ariaLabel]="('common.edit' | transloco) + ' ' + person.name"
+                  (onClick)="openEditDialog(person)"
+                />
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
       }
     }
   </section>

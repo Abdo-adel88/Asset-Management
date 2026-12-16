@@ -84,36 +84,32 @@
         @if (person.assets.length === 0) {
           <p class="empty-assets">{{ 'people.details.noAssets' | transloco }}</p>
         } @else {
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>{{ 'people.details.assetTag' | transloco }}</th>
-                  <th>{{ 'people.details.assetName' | transloco }}</th>
-                  <th>{{ 'people.details.category' | transloco }}</th>
-                  <th>{{ 'people.details.status' | transloco }}</th>
-                  <th>{{ 'people.details.condition' | transloco }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (asset of person.assets; track asset.id) {
-                  <tr>
-                    <td>
-                      <strong>{{ asset.assetTag }}</strong>
-                    </td>
-                    <td>
-                      <a class="asset-link" [routerLink]="['/assets', asset.id]">{{
-                        asset.name
-                      }}</a>
-                    </td>
-                    <td>{{ categoryLabel(asset.category) }}</td>
-                    <td>{{ statusLabel(asset.status) }}</td>
-                    <td>{{ conditionLabel(asset.condition) }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <p-table [value]="person.assets" [tableStyle]="{ 'min-width': '1180px' }">
+            <ng-template #header>
+              <tr>
+                <th>{{ 'people.details.assetTag' | transloco }}</th>
+                <th>{{ 'people.details.assetName' | transloco }}</th>
+                <th>{{ 'people.details.category' | transloco }}</th>
+                <th>{{ 'people.details.status' | transloco }}</th>
+                <th>{{ 'people.details.condition' | transloco }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-asset>
+              <tr>
+                <td>
+                  <strong>{{ asset.assetTag }}</strong>
+                </td>
+                <td>
+                  <a class="asset-link" [routerLink]="['/assets', asset.id]">
+                    {{ asset.name }}
+                  </a>
+                </td>
+                <td>{{ categoryLabel(asset.category) }}</td>
+                <td>{{ statusLabel(asset.status) }}</td>
+                <td>{{ conditionLabel(asset.condition) }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
         }
       </section>
     </div>

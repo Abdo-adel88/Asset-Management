@@ -138,6 +138,18 @@ describe('PersonDetails', () => {
     ).toContain('Engineering laptop');
   });
 
+  it('renders assigned asset rows with cells aligned to their headers', async () => {
+    await harness.navigateByUrl('/people/person-1', PersonDetails);
+
+    const table = harness.routeNativeElement?.querySelector('p-table');
+    const headers = table?.querySelectorAll('thead th');
+    const cells = table?.querySelector('tbody tr')?.querySelectorAll('td');
+
+    expect(table).toBeTruthy();
+    expect(headers?.length).toBe(5);
+    expect(cells?.length).toBe(headers?.length);
+  });
+
   it('shows a not-found state for an unknown person and links back to the directory', async () => {
     getPersonDetails.mockReturnValue(of(undefined));
     const page = await harness.navigateByUrl('/people/missing', PersonDetails);

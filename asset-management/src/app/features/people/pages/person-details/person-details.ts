@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { TableModule } from 'primeng/table';
 import { Asset } from '../../../assets/models/asset.model';
 import {
   Person,
@@ -15,7 +16,15 @@ import { PersonForm } from '../../components/person-form/person-form';
 
 @Component({
   selector: 'app-person-details',
-  imports: [CommonModule, RouterLink, ButtonModule, DialogModule, PersonForm, TranslocoPipe],
+  imports: [
+    CommonModule,
+    RouterLink,
+    ButtonModule,
+    DialogModule,
+    TableModule,
+    PersonForm,
+    TranslocoPipe,
+  ],
   templateUrl: './person-details.html',
   styleUrl: './person-details.scss',
 })

@@ -152,6 +152,19 @@ describe('PeopleList', () => {
     expect(fixture.nativeElement.textContent).toContain('Some asset costs are not recorded.');
   });
 
+  it('renders directory rows with the same column structure as the header', () => {
+    const fixture = TestBed.createComponent(PeopleList);
+    fixture.detectChanges();
+
+    const table = fixture.nativeElement.querySelector('p-table');
+    const headers = table?.querySelectorAll('thead th');
+    const cells = table?.querySelector('tbody tr')?.querySelectorAll('td');
+
+    expect(table).toBeTruthy();
+    expect(headers?.length).toBe(10);
+    expect(cells?.length).toBe(headers?.length);
+  });
+
   it('reloads the directory when search and each filter group changes', () => {
     const fixture = TestBed.createComponent(PeopleList);
     const page = fixture.componentInstance;

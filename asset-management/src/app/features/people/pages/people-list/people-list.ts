@@ -8,6 +8,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectModule } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 import {
   Person,
   PersonDirectoryRow,
@@ -38,6 +39,7 @@ const EMPTY_QUERY: PeopleQuery = {
     InputTextModule,
     MultiSelectModule,
     SelectModule,
+    TableModule,
     PersonForm,
     TranslocoPipe,
   ],
