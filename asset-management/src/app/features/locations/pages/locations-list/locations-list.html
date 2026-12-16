@@ -12,6 +12,7 @@
     />
   </header>
 
+  <div class="locations-content">
   <section class="directory-panel">
     <div class="toolbar">
       <span class="search-box">
@@ -102,6 +103,31 @@
       </div>
     }
   </section>
+
+  <aside class="location-summary" aria-labelledby="location-summary-title">
+    <h2 id="location-summary-title">{{ 'locations.summaryTitle' | transloco }}</h2>
+    @if (summary(); as totals) {
+      <dl class="summary-values">
+        <div>
+          <dt>{{ 'locations.summaryLocations' | transloco }}</dt>
+          <dd class="summary-value">{{ totals.locationCount }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'locations.summaryAssets' | transloco }}</dt>
+          <dd class="summary-value">{{ totals.assetCount }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'locations.summaryPeople' | transloco }}</dt>
+          <dd class="summary-value">{{ totals.employeeCount }}</dd>
+        </div>
+      </dl>
+    } @else if (loading()) {
+      <p class="summary-state" aria-live="polite">{{ 'locations.loading' | transloco }}</p>
+    } @else {
+      <p class="summary-state" role="alert">{{ error() | transloco }}</p>
+    }
+  </aside>
+</div>
 
   <p-dialog
     [visible]="dialogVisible()"

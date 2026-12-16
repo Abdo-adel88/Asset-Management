@@ -19,13 +19,62 @@
 .page-header p { margin: 0; color: var(--text-secondary); }
 .eyebrow { display: none; }
 
-.directory-panel {
+.locations-content {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  align-items: start;
+  gap: var(--space-4);
   width: calc(100% - (2 * var(--page-gutter)));
-  margin: var(--space-4) var(--page-gutter) var(--space-8);
+  max-width: 1280px;
+  margin: var(--space-4) auto var(--space-8);
+}
+
+.directory-panel {
+  width: auto;
+  margin: 0;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
+}
+
+.location-summary {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.location-summary h2 {
+  margin: 0 0 var(--space-4);
+  font-size: 18px;
+}
+
+.summary-values {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.summary-values > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.summary-values dt {
+  color: var(--text-secondary);
+}
+
+.summary-values dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.summary-state {
+  margin: 0;
+  color: var(--text-secondary);
 }
 
 .table-scroll-wrapper { overflow-x: auto; }
@@ -82,4 +131,10 @@ form input { width: 100%; }
   .page-header { align-items: flex-start; }
   .page-header p { max-width: 220px; }
   .row-actions { flex-direction: column; }
+}
+
+@media (max-width: 900px) {
+  .locations-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

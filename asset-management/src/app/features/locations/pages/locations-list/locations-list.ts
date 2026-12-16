@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
@@ -30,6 +30,16 @@ export class LocationsList {
   readonly rows = signal<LocationDirectoryRow[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
+  readonly summary = computed(() => {
+    if (this.loading() || this.error()) return null;
+
+    const rows = this.rows();
+    return {
+      locationCount: rows.length,
+      assetCount: rows.reduce((total, row) => total + row.assignedAssetsCount, 0),
+      employeeCount: rows.reduce((total, row) => total + row.employeeCount, 0),
+    };
+  });
   readonly dialogVisible = signal(false);
   readonly editingLocation = signal<LocationDirectoryRow | null>(null);
   readonly saveError = signal('');

@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTransloco, Translation, TranslocoLoader } from '@jsverse/transloco';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { LocationsService } from '../../services/locations.service';
 import { LocationDirectoryRow } from '../../models/location.model';
@@ -25,7 +25,9 @@ class LocationsTestTranslocoLoader implements TranslocoLoader {
         deleted: 'Location deleted.', loading: 'Loading locations...',
         emptyTitle: 'No locations yet', emptyDescription: 'Add a location to get started.',
         noResultsTitle: 'No locations found', noResultsDescription: 'Try another search.',
-        clearSearch: 'Clear search', reviewRequired: 'Enter a location name.'
+        clearSearch: 'Clear search', reviewRequired: 'Enter a location name.',
+        summaryTitle: 'Location summary', summaryLocations: 'Locations',
+        summaryAssets: 'Assigned assets', summaryPeople: 'People'
       }
     });
   }
@@ -67,6 +69,55 @@ describe('LocationsList', () => {
     expect(fixture.nativeElement.textContent).toContain('New Cairo');
     expect(fixture.nativeElement.textContent).toContain('2');
     expect(fixture.nativeElement.textContent).toContain('3');
+  });
+
+  it('renders summary totals for the current directory rows', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    fixture.detectChanges();
+
+    const values = Array.from(
+      fixture.nativeElement.querySelectorAll('.summary-value'),
+      (element: Element) => element.textContent?.trim(),
+    );
+    expect(values).toEqual(['2', '2', '3']);
+  });
+
+  it('shows zero summary totals when a search has no matches', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    getDirectory.mockReturnValueOnce(of([]));
+
+    page.onSearch('missing');
+    fixture.detectChanges();
+
+    const values = Array.from(
+      fixture.nativeElement.querySelectorAll('.summary-value'),
+      (element: Element) => element.textContent?.trim(),
+    );
+    expect(values).toEqual(['0', '0', '0']);
+  });
+
+  it('does not show stale summary totals while a search is pending', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    fixture.detectChanges();
+    getDirectory.mockReturnValueOnce(new Subject<LocationDirectoryRow[]>());
+
+    fixture.componentInstance.onSearch('pending');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.summary-values')).toBeNull();
+  });
+
+  it('does not show stale summary totals after a search fails', () => {
+    const fixture = TestBed.createComponent(LocationsList);
+    fixture.detectChanges();
+    getDirectory.mockReturnValueOnce(throwError(() => new Error('offline')));
+
+    fixture.componentInstance.onSearch('failed');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.summary-values')).toBeNull();
   });
 
   it('renders the table inside its horizontal scroll wrapper', () => {
