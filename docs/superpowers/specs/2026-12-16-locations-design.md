@@ -29,7 +29,7 @@ use consistent location records instead of independently entered text.
 
 - Add a lazy-loaded `/locations` route and connect the shell navigation item.
 - Display a searchable directory with location name, assigned-asset count,
-  employee count, and row actions.
+  employee count (including inactive employees), and row actions.
 - Seed the mock catalog with stable IDs for Cairo, Alexandria, and New Cairo.
 - Support creating and renaming locations.
 - Normalize names by trimming whitespace; reject empty or case-insensitive
