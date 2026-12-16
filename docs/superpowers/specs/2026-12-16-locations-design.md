@@ -2,9 +2,9 @@
 
 ## Status
 
-Proposed MVP design, based on the existing city-only location values and the
-user being unavailable to answer the scope question. Review this specification
-before implementation.
+Implemented on branch `feat/locations`. The MVP uses the city-only catalog
+scope selected from the existing location data when no broader site hierarchy
+was specified.
 
 ## Goal
 
@@ -88,8 +88,8 @@ use consistent location records instead of independently entered text.
   contact/manager metadata.
 - Asset transfers, assignment history, and location activity logs.
 - Location permissions, backend authorization, API integration, and reporting.
-- Deactivating locations; unused locations may be deleted, while used locations
-  remain protected from deletion.
+- Deactivating locations. Unused locations may be deleted, while locations in
+  use remain protected from deletion.
 
 ## Acceptance Criteria
 
