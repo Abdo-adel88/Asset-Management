@@ -119,7 +119,7 @@
 
 html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
 body { direction: ltr; background: var(--app-bg); color: var(--text-primary); font-family: var(--font-ui); font-size: 14px; }
-body[dir="rtl"] { direction: rtl; font-family: var(--font-ar); }
+html[dir="rtl"] body { direction: rtl; font-family: var(--font-ar); }
 button, input, select, textarea { font: inherit; }
 button, a, input, select, textarea { outline: none; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -323,4 +323,3 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .p-dialog .p-dialog-footer { border-top: 1px solid var(--border); }
 .p-tag { border-radius: 999px; font-size: 11px; font-weight: 800; }
 .p-table { font-size: 13px; background: var(--surface); }.p-datatable { background: var(--surface); color: var(--text-primary); }.p-datatable .p-datatable-header, .p-datatable .p-datatable-table, .p-datatable .p-datatable-tbody { background: var(--surface); }.p-datatable .p-datatable-thead > tr > th { height: 42px; background: #f8faf9; border-color: var(--border); color: var(--text-secondary); font-size: 11px; font-weight: 800; text-transform: none; }.p-datatable .p-datatable-tbody > tr > td { height: 56px; background: var(--surface); border-color: var(--border); color: var(--text-primary); }.p-datatable .p-datatable-tbody > tr:hover > td { background: var(--surface-hover); }.p-paginator { border: 0; border-top: 1px solid var(--border); min-height: 56px; background: var(--surface); color: var(--text-primary); }.p-paginator .p-paginator-page.p-highlight { background: var(--brand-primary-soft); color: var(--brand-primary); }
-
