@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, combineLatest, map, switchMap, throwError } from 'rxjs';
+import { Observable, combineLatest, map, switchMap, tap, throwError } from 'rxjs';
+import { ActivityLogService } from '../../../core/activity-log.service';
 import { ASSET_DATA_SOURCE } from '../../assets/services/asset-data-source';
 import { getAllAssets } from '../../assets/services/get-all-assets';
 import { PEOPLE_DATA_SOURCE } from '../../people/services/people-data-source';
@@ -11,6 +12,7 @@ export class LocationsService {
   private readonly source = inject(LOCATION_DATA_SOURCE);
   private readonly assetSource = inject(ASSET_DATA_SOURCE);
   private readonly peopleSource = inject(PEOPLE_DATA_SOURCE);
+  private readonly activityLog = inject(ActivityLogService);
 
   getLocations(): Observable<Location[]> {
     return this.source.getLocations();
@@ -66,11 +68,20 @@ export class LocationsService {
     }
 
     return this.source.isNameAvailable(trimmedName).pipe(
-      switchMap((available) =>
-        available
-          ? this.source.createLocation(trimmedName)
-          : throwError(() => new Error('Location name already exists')),
-      ),
+      switchMap((available) => {
+        if (!available) return throwError(() => new Error('Location name already exists'));
+
+        return this.source.createLocation(trimmedName).pipe(
+          tap((created) =>
+            this.activityLog.record({
+              entityType: 'location',
+              entityId: created.id,
+              entityName: created.name,
+              action: 'created',
+            }),
+          ),
+        );
+      }),
     );
   }
 
@@ -81,11 +92,26 @@ export class LocationsService {
     }
 
     return this.source.isNameAvailable(trimmedName, id).pipe(
-      switchMap((available) =>
-        available
-          ? this.source.updateLocation(id, trimmedName)
-          : throwError(() => new Error('Location name already exists')),
-      ),
+      switchMap((available) => {
+        if (!available) return throwError(() => new Error('Location name already exists'));
+
+        return this.source.getLocations().pipe(
+          switchMap((locations) => {
+            const existing = locations.find((location) => location.id === id);
+            return this.source.updateLocation(id, trimmedName).pipe(
+              tap((updated) =>
+                this.activityLog.record({
+                  entityType: 'location',
+                  entityId: updated.id,
+                  entityName: updated.name,
+                  action: 'updated',
+                  changedFields: existing?.name === updated.name ? [] : ['name'],
+                }),
+              ),
+            );
+          }),
+        );
+      }),
     );
   }
 
@@ -97,7 +123,17 @@ export class LocationsService {
         if (location.assignedAssetsCount > 0 || location.employeeCount > 0) {
           return throwError(() => new Error('Location is in use'));
         }
-        return this.source.deleteLocation(id);
+        return this.source.deleteLocation(id).pipe(
+          tap({
+            complete: () =>
+              this.activityLog.record({
+                entityType: 'location',
+                entityId: location.id,
+                entityName: location.name,
+                action: 'deleted',
+              }),
+          }),
+        );
       }),
     );
   }

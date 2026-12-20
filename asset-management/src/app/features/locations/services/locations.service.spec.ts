@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom, lastValueFrom, of } from 'rxjs';
+import { firstValueFrom, lastValueFrom, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
+import { ActivityLogService } from '../../../core/activity-log.service';
 import { Asset, AssetPage, AssetQuery } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE, AssetDataSource } from '../../assets/services/asset-data-source';
 import { Person } from '../../people/models/person.model';
@@ -36,12 +37,29 @@ describe('LocationsService', () => {
 
     const updated = await firstValueFrom(service.updateLocation(created.id, '  October  '));
     expect(updated.name).toBe('October');
+
+    const recorded = getRecordedEvents();
+    expect(recorded).toHaveLength(2);
+    expect(recorded[1]).toMatchObject({
+      entityType: 'location',
+      entityId: created.id,
+      entityName: 'Giza',
+      action: 'created',
+    });
+    expect(recorded[0]).toMatchObject({
+      entityType: 'location',
+      entityId: created.id,
+      entityName: 'October',
+      action: 'updated',
+      changedFields: ['name'],
+    });
   });
 
   it('rejects duplicate names without mutating the source', async () => {
     const service = TestBed.inject(LocationsService);
     const source = TestBed.inject(MockLocationDataSource);
     const before = await firstValueFrom(source.getLocations());
+    const eventCount = getRecordedEvents().length;
 
     await expect(firstValueFrom(service.createLocation('  cairo  ')))
       .rejects.toThrow('Location name already exists');
@@ -49,15 +67,18 @@ describe('LocationsService', () => {
       .rejects.toThrow('Location name already exists');
 
     expect(await firstValueFrom(source.getLocations())).toEqual(before);
+    expect(getRecordedEvents()).toHaveLength(eventCount);
   });
 
   it('rejects empty normalized names', async () => {
     const service = TestBed.inject(LocationsService);
+    const eventCount = getRecordedEvents().length;
 
     await expect(firstValueFrom(service.createLocation('   ')))
       .rejects.toThrow('Location name is required');
     await expect(firstValueFrom(service.updateLocation('loc-cairo', '\t')))
       .rejects.toThrow('Location name is required');
+    expect(getRecordedEvents()).toHaveLength(eventCount);
   });
 
   it('counts location asset and employee references by stable ID', async () => {
@@ -98,12 +119,20 @@ describe('LocationsService', () => {
   it('deletes a location with no assigned assets or employees', async () => {
     const service = TestBed.inject(LocationsService);
     const deleteSpy = vi.spyOn(TestBed.inject(MockLocationDataSource), 'deleteLocation');
+    const eventCount = getRecordedEvents().length;
 
     await lastValueFrom(service.deleteLocation('loc-new-cairo'), { defaultValue: undefined });
 
     expect(deleteSpy).toHaveBeenCalledWith('loc-new-cairo');
     expect((await firstValueFrom(service.getLocations())).map(({ id }) => id))
       .not.toContain('loc-new-cairo');
+    expect(getRecordedEvents()).toHaveLength(eventCount + 1);
+    expect(getRecordedEvents()[0]).toMatchObject({
+      entityType: 'location',
+      entityId: 'loc-new-cairo',
+      entityName: 'New Cairo',
+      action: 'deleted',
+    });
   });
 
   it('rejects deletion when only an asset references the location', async () => {
@@ -111,11 +140,13 @@ describe('LocationsService', () => {
       [makeAsset('asset-cairo', 'loc-cairo')],
       [makePerson('person-alexandria', 'loc-alexandria', 'active')],
     );
+    const eventCount = getRecordedEvents().length;
 
     await expect(lastValueFrom(service.deleteLocation('loc-cairo')))
       .rejects.toThrow('Location is in use');
     expect((await firstValueFrom(service.getLocations())).map(({ id }) => id))
       .toContain('loc-cairo');
+    expect(getRecordedEvents()).toHaveLength(eventCount);
   });
 
   it('rejects deletion when an asset on the second page references the location', async () => {
@@ -156,12 +187,41 @@ describe('LocationsService', () => {
   it('rejects deletion when the location does not exist', async () => {
     const service = TestBed.inject(LocationsService);
     const deleteSpy = vi.spyOn(TestBed.inject(MockLocationDataSource), 'deleteLocation');
+    const eventCount = getRecordedEvents().length;
 
     await expect(lastValueFrom(service.deleteLocation('loc-unknown')))
       .rejects.toThrow('Location not found');
     expect(deleteSpy).not.toHaveBeenCalled();
+    expect(getRecordedEvents()).toHaveLength(eventCount);
+  });
+
+  it('does not record location writes rejected by the source', async () => {
+    const service = TestBed.inject(LocationsService);
+    const source = TestBed.inject(LOCATION_DATA_SOURCE);
+    const eventCount = getRecordedEvents().length;
+    vi.spyOn(source, 'createLocation').mockReturnValue(
+      throwError(() => new Error('create failed')),
+    );
+    vi.spyOn(source, 'updateLocation').mockReturnValue(
+      throwError(() => new Error('update failed')),
+    );
+    vi.spyOn(source, 'deleteLocation').mockReturnValue(
+      throwError(() => new Error('delete failed')),
+    );
+
+    await expect(firstValueFrom(service.createLocation('Giza'))).rejects.toThrow('create failed');
+    await expect(firstValueFrom(service.updateLocation('loc-cairo', 'Cairo 2')))
+      .rejects.toThrow('update failed');
+    await expect(lastValueFrom(service.deleteLocation('loc-new-cairo')))
+      .rejects.toThrow('delete failed');
+
+    expect(getRecordedEvents()).toHaveLength(eventCount);
   });
 });
+
+function getRecordedEvents() {
+  return TestBed.inject(ActivityLogService).events().filter((event) => !event.isSample);
+}
 
 function configureSources(assets: Asset[], people: Person[], pages?: AssetPage[]) {
   TestBed.resetTestingModule();

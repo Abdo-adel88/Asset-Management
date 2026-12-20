@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom, of } from 'rxjs';
+import { firstValueFrom, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
+import { ActivityLogService } from '../../../core/activity-log.service';
 import { Asset } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE } from '../../assets/services/asset-data-source';
 import { MAINTENANCE_DATA_SOURCE } from './maintenance-data-source';
@@ -168,6 +169,7 @@ describe('MaintenanceService', () => {
 
   it('rejects create and update when an asset reference does not exist', async () => {
     const service = createService();
+    const eventCount = getRecordedEvents().length;
     const input = {
       assetId: 'missing',
       title: 'Repair',
@@ -181,5 +183,83 @@ describe('MaintenanceService', () => {
     await expect(
       firstValueFrom(service.updateWorkOrder('wo-1', { assetId: 'missing' })),
     ).rejects.toThrow('Asset not found');
+    expect(getRecordedEvents()).toHaveLength(eventCount);
+  });
+
+  it('records successful work-order creation and updates with changed field names only', async () => {
+    const service = createService();
+    const eventCount = getRecordedEvents().length;
+    const created = await firstValueFrom(
+      service.createWorkOrder({
+        assetId: 'asset-1',
+        title: 'Keyboard replacement',
+        description: 'Replace a damaged keyboard.',
+        priority: 'high',
+        status: 'open',
+        reportedAt: '2026-12-20',
+      }),
+    );
+    const updated = await firstValueFrom(
+      service.updateWorkOrder('wo-1', {
+        assetId: 'asset-3',
+        title: 'Battery replacement - urgent',
+        priority: 'high',
+        status: 'inProgress',
+        reportedAt: '2026-12-10',
+        scheduledFor: '2026-12-21',
+      }),
+    );
+
+    expect(getRecordedEvents()).toHaveLength(eventCount + 2);
+    expect(getRecordedEvents()[1]).toMatchObject({
+      entityType: 'workOrder',
+      entityId: created.id,
+      entityName: 'Keyboard replacement',
+      action: 'created',
+    });
+    expect(getRecordedEvents()[0]).toMatchObject({
+      entityType: 'workOrder',
+      entityId: updated.id,
+      entityName: 'Battery replacement - urgent',
+      action: 'updated',
+      changedFields: ['title', 'priority', 'status'],
+    });
+    expect(getRecordedEvents()[0].changedFields).not.toContain('assetId');
+    expect(getRecordedEvents()[0].changedFields).not.toContain('reportedAt');
+    expect(getRecordedEvents()[0].changedFields).not.toContain('scheduledFor');
+  });
+
+  it('does not record work-order writes rejected by the source', async () => {
+    const service = createService();
+    const source = TestBed.inject(MAINTENANCE_DATA_SOURCE);
+    const eventCount = getRecordedEvents().length;
+    vi.spyOn(source, 'createWorkOrder').mockReturnValue(
+      throwError(() => new Error('create failed')),
+    );
+    vi.spyOn(source, 'updateWorkOrder').mockReturnValue(
+      throwError(() => new Error('update failed')),
+    );
+
+    await expect(
+      firstValueFrom(
+        service.createWorkOrder({
+          assetId: 'asset-1',
+          title: 'Keyboard replacement',
+          description: 'Replace a damaged keyboard.',
+          priority: 'high',
+          status: 'open',
+          reportedAt: '2026-12-20',
+        }),
+      ),
+    ).rejects.toThrow('create failed');
+    await expect(
+      firstValueFrom(service.updateWorkOrder('wo-1', { title: 'Repair update' })),
+    ).rejects.toThrow('update failed');
+
+    expect(getRecordedEvents()).toHaveLength(eventCount);
   });
 });
+
+function getRecordedEvents() {
+  return TestBed.inject(ActivityLogService).events().filter((event) => !event.isSample);
+}

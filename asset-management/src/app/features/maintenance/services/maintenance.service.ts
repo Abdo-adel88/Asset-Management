@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, combineLatest, map, of, switchMap, throwError } from 'rxjs';
+import { Observable, combineLatest, map, of, switchMap, tap, throwError } from 'rxjs';
+import { ActivityLogService } from '../../../core/activity-log.service';
 import { Asset } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE } from '../../assets/services/asset-data-source';
 import { getAllAssets } from '../../assets/services/get-all-assets';
@@ -16,6 +17,7 @@ import { MAINTENANCE_DATA_SOURCE } from './maintenance-data-source';
 export class MaintenanceService {
   private readonly source = inject(MAINTENANCE_DATA_SOURCE);
   private readonly assetSource = inject(ASSET_DATA_SOURCE);
+  private readonly activityLog = inject(ActivityLogService);
 
   getDirectory(query: MaintenanceQuery): Observable<MaintenanceDirectory> {
     return combineLatest([
@@ -41,7 +43,18 @@ export class MaintenanceService {
 
   createWorkOrder(workOrder: Omit<MaintenanceWorkOrder, 'id'>): Observable<MaintenanceWorkOrder> {
     return this.requireAsset(workOrder.assetId).pipe(
-      switchMap(() => this.source.createWorkOrder(workOrder)),
+      switchMap(() =>
+        this.source.createWorkOrder(workOrder).pipe(
+          tap((created) =>
+            this.activityLog.record({
+              entityType: 'workOrder',
+              entityId: created.id,
+              entityName: created.title,
+              action: 'created',
+            }),
+          ),
+        ),
+      ),
     );
   }
 
@@ -55,10 +68,43 @@ export class MaintenanceService {
         if (!existing) return throwError(() => new Error('Work order not found'));
 
         return this.requireAsset(changes.assetId ?? existing.assetId).pipe(
-          switchMap(() => this.source.updateWorkOrder(id, changes)),
+          switchMap(() =>
+            this.source.updateWorkOrder(id, changes).pipe(
+              tap((updated) => this.recordWorkOrderUpdate(existing, updated)),
+            ),
+          ),
         );
       }),
     );
+  }
+
+  private recordWorkOrderUpdate(
+    existing: MaintenanceWorkOrder,
+    updated: MaintenanceWorkOrder,
+  ): void {
+    const excludedFields = new Set([
+      'id',
+      'assetId',
+      'createdAt',
+      'updatedAt',
+      'reportedAt',
+      'scheduledFor',
+    ]);
+    const previous = existing as unknown as Record<string, unknown>;
+    const current = updated as unknown as Record<string, unknown>;
+    const changedFields = Object.keys(current).filter(
+      (field) =>
+        !excludedFields.has(field) &&
+        JSON.stringify(previous[field]) !== JSON.stringify(current[field]),
+    );
+
+    this.activityLog.record({
+      entityType: 'workOrder',
+      entityId: updated.id,
+      entityName: updated.title,
+      action: 'updated',
+      changedFields,
+    });
   }
 
   private requireAsset(assetId: string): Observable<Asset> {
