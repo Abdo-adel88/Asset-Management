@@ -19,7 +19,7 @@ describe('App breadcrumb', () => {
     });
   });
 
-  it('reflects the active dashboard, people, locations, or assets route', () => {
+  it('reflects the active dashboard, people, locations, maintenance, activity, or assets route', () => {
     const app = TestBed.runInInjectionContext(() => new App());
 
     expect(app.breadcrumbKey).toBe('shell.dashboard');
@@ -29,6 +29,8 @@ describe('App breadcrumb', () => {
     expect(app.breadcrumbKey).toBe('shell.locations');
     router.url = '/maintenance';
     expect(app.breadcrumbKey).toBe('shell.maintenance');
+    router.url = '/activity';
+    expect(app.breadcrumbKey).toBe('shell.activity');
     router.url = '/assets';
     expect(app.breadcrumbKey).toBe('shell.assets');
   });

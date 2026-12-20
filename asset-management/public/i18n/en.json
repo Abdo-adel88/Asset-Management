@@ -97,6 +97,39 @@
             "urgent": "Urgent"
         }
     },
+    "activity": {
+        "title": "Activity",
+        "description": "Review recent changes across your organization's assets and operations.",
+        "searchPlaceholder": "Search activity",
+        "entityFilter": "Filter by entity",
+        "actionFilter": "Filter by action",
+        "allEntities": "All entities",
+        "allActions": "All actions",
+        "event": "Activity",
+        "entityHeader": "Entity",
+        "actor": "Changed by",
+        "occurredAt": "Date and time",
+        "source": "Source",
+        "sample": "Sample",
+        "session": "This session",
+        "changedFields": "Changed: {{ fields }}",
+        "clearFilters": "Clear filters",
+        "emptyTitle": "No activity yet",
+        "emptyDescription": "Changes made to assets and operations will appear here.",
+        "noResultsTitle": "No matching activity",
+        "noResultsDescription": "No activity matches your current search or filters.",
+        "entityType": {
+            "asset": "Asset",
+            "person": "Person",
+            "location": "Location",
+            "workOrder": "Work order"
+        },
+        "action": {
+            "created": "Created",
+            "updated": "Updated",
+            "deleted": "Deleted"
+        }
+    },
     "shell": {
         "brand": "WhiteMatter",
         "product": "Asset Operations",

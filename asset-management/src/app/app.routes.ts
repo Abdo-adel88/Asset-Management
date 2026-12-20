@@ -29,5 +29,10 @@ export const routes: Routes = [
         (module) => module.MAINTENANCE_ROUTES,
       ),
   },
+  {
+    path: 'activity',
+    loadChildren: () =>
+      import('./features/activity/activity.routes').then((module) => module.ACTIVITY_ROUTES),
+  },
   { path: '**', redirectTo: 'assets' },
 ];

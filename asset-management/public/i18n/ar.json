@@ -97,6 +97,39 @@
             "urgent": "عاجلة"
         }
     },
+    "activity": {
+        "title": "النشاط",
+        "description": "راجع أحدث التغييرات على أصول المؤسسة وعملياتها.",
+        "searchPlaceholder": "ابحث في النشاط",
+        "entityFilter": "تصفية حسب العنصر",
+        "actionFilter": "تصفية حسب الإجراء",
+        "allEntities": "كل العناصر",
+        "allActions": "كل الإجراءات",
+        "event": "النشاط",
+        "entityHeader": "العنصر",
+        "actor": "بواسطة",
+        "occurredAt": "التاريخ والوقت",
+        "source": "المصدر",
+        "sample": "تجريبي",
+        "session": "خلال هذه الجلسة",
+        "changedFields": "تم التغيير: {{ fields }}",
+        "clearFilters": "مسح عوامل التصفية",
+        "emptyTitle": "لا يوجد نشاط بعد",
+        "emptyDescription": "ستظهر هنا التغييرات التي تُجرى على الأصول والعمليات.",
+        "noResultsTitle": "لا يوجد نشاط مطابق",
+        "noResultsDescription": "لا يوجد نشاط يطابق بحثك أو عوامل التصفية الحالية.",
+        "entityType": {
+            "asset": "أصل",
+            "person": "موظف",
+            "location": "موقع",
+            "workOrder": "أمر صيانة"
+        },
+        "action": {
+            "created": "أُنشئ",
+            "updated": "حُدّث",
+            "deleted": "حُذف"
+        }
+    },
     "shell": {
         "brand": "وايت ماتر",
         "product": "إدارة الأصول",

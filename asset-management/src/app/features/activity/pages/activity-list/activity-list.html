@@ -1,0 +1,122 @@
+<main class="activity-page">
+  <header class="page-header">
+    <div>
+      <h1>{{ 'activity.title' | transloco }}</h1>
+      <p>{{ 'activity.description' | transloco }}</p>
+    </div>
+  </header>
+
+  <section class="activity-panel">
+    <div class="toolbar">
+      <label class="search-box">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          pInputText
+          type="search"
+          [value]="search()"
+          (input)="setSearch($any($event.target).value)"
+          [placeholder]="'activity.searchPlaceholder' | transloco"
+          [attr.aria-label]="'activity.searchPlaceholder' | transloco"
+        />
+      </label>
+      <p-select
+        [options]="entityOptions"
+        optionLabel="labelKey"
+        optionValue="value"
+        [ngModel]="entityType()"
+        (ngModelChange)="setEntityType($event)"
+        [ariaLabel]="'activity.entityFilter' | transloco"
+      >
+        <ng-template #item let-option>{{ option.labelKey | transloco }}</ng-template>
+        <ng-template #selectedItem let-option>{{ option.labelKey | transloco }}</ng-template>
+      </p-select>
+      <p-select
+        [options]="actionOptions"
+        optionLabel="labelKey"
+        optionValue="value"
+        [ngModel]="action()"
+        (ngModelChange)="setAction($event)"
+        [ariaLabel]="'activity.actionFilter' | transloco"
+      >
+        <ng-template #item let-option>{{ option.labelKey | transloco }}</ng-template>
+        <ng-template #selectedItem let-option>{{ option.labelKey | transloco }}</ng-template>
+      </p-select>
+      @if (search() || entityType() || action()) {
+        <button class="clear-filters" type="button" (click)="clearFilters()">
+          {{ 'activity.clearFilters' | transloco }}
+        </button>
+      }
+    </div>
+
+    @if (emptyStateKey(); as stateKey) {
+      <div class="state" role="status">
+        <i [class]="stateKey === 'activity.emptyTitle' ? 'pi pi-history' : 'pi pi-search'"></i>
+        <h2>{{ stateKey | transloco }}</h2>
+        <p>
+          {{
+            stateKey === 'activity.emptyTitle'
+              ? ('activity.emptyDescription' | transloco)
+              : ('activity.noResultsDescription' | transloco)
+          }}
+        </p>
+        @if (stateKey === 'activity.noResultsTitle') {
+          <button class="clear-filters" type="button" (click)="clearFilters()">
+            {{ 'activity.clearFilters' | transloco }}
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="table-scroll-wrapper">
+        <p-table
+          [value]="filteredEvents()"
+          [paginator]="true"
+          [rows]="10"
+          [first]="first()"
+          [rowsPerPageOptions]="[10, 25, 50]"
+          (onPage)="first.set($event.first)"
+          [tableStyle]="{ 'min-width': '760px' }"
+        >
+          <ng-template #header>
+            <tr>
+              <th>{{ 'activity.event' | transloco }}</th>
+              <th>{{ 'activity.entityHeader' | transloco }}</th>
+              <th>{{ 'activity.actor' | transloco }}</th>
+              <th>{{ 'activity.occurredAt' | transloco }}</th>
+              <th>{{ 'activity.source' | transloco }}</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-event>
+            <tr>
+              <td>
+                <span class="action-label" [attr.data-action]="event.action">
+                  {{ ('activity.action.' + event.action) | transloco }}
+                </span>
+                @if (event.action === 'updated' && changedFieldsLabel(event)) {
+                  <small class="changed-fields">
+                    {{
+                      'activity.changedFields'
+                        | transloco: { fields: changedFieldsLabel(event) }
+                    }}
+                  </small>
+                }
+              </td>
+              <td>
+                <a class="entity-link" [routerLink]="eventLink(event)">{{ event.entityName }}</a>
+                <small class="entity-type">
+                  {{ ('activity.entityType.' + event.entityType) | transloco }}
+                </small>
+              </td>
+              <td>{{ event.actorName }}</td>
+              <td>{{ formatOccurredAt(event) }}</td>
+              <td>
+                <span class="source-label" [class.sample]="event.isSample">
+                  {{ sourceLabelKey(event) | transloco }}
+                </span>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    }
+  </section>
+</main>
