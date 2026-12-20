@@ -46,7 +46,7 @@
 - `ActivityLogService.events`: read-only Angular signal of newest-first `ActivityEvent[]`.
 - `ActivityLogService.record(event: NewActivityEvent): void`: prepend a generated current-session event with actor `Nour Salah` and `isSample: false`.
 
-- [ ] **Step 1: Write failing service tests** for the initial sample markers and newest-first insertion.
+- [x] **Step 1: Write failing service tests** for the initial sample markers and newest-first insertion.
 
 ```ts
 it('marks illustrative entries as samples and prepends recorded events', () => {
@@ -72,7 +72,7 @@ it('marks illustrative entries as samples and prepends recorded events', () => {
 });
 ```
 
-- [ ] **Step 2: Run the focused test and confirm it fails** because the model and service do not exist.
+- [x] **Step 2: Run the focused test and confirm it fails** because the model and service do not exist.
 
 Run from `D:\Asset-Management\asset-management`:
 
@@ -82,7 +82,7 @@ Run from `D:\Asset-Management\asset-management`:
 
 Expected: FAIL with unresolved `ActivityLogService` imports.
 
-- [ ] **Step 3: Add the typed model and root service.** Define at least one illustrative sample for each entity type, use fixed ISO timestamps for those samples, mark each `isSample: true`, and never encode old/new field values. Generate unique session IDs inside `record`; use the supplied timestamp only when provided and otherwise use the current ISO timestamp.
+- [x] **Step 3: Add the typed model and root service.** Define at least one illustrative sample for each entity type, use fixed ISO timestamps for those samples, mark each `isSample: true`, and never encode old/new field values. Generate unique session IDs inside `record`; use the supplied timestamp only when provided and otherwise use the current ISO timestamp.
 
 ```ts
 export type ActivityEntityType = 'asset' | 'person' | 'location' | 'workOrder';
@@ -124,7 +124,7 @@ export class ActivityLogService {
 }
 ```
 
-- [ ] **Step 4: Run the focused test and confirm it passes.**
+- [x] **Step 4: Run the focused test and confirm it passes.**
 
 Run:
 
@@ -134,7 +134,7 @@ Run:
 
 Expected: PASS for sample marking and newest-first recording.
 
-- [ ] **Step 5: Commit the model, service, and tests.**
+- [x] **Step 5: Commit the model, service, and tests.**
 
 ```powershell
 git add src/app/core/activity.model.ts src/app/core/activity-log.service.ts src/app/core/activity-log.service.spec.ts
@@ -155,7 +155,7 @@ git commit -m "feat(activity): add in-memory activity log" -m "Co-authored-by: C
 - Person events use `entityType: 'person'`, the person ID/name, and action `created` or `updated`.
 - Update events list only fields whose values changed; do not include field values.
 
-- [ ] **Step 1: Add failing tests** asserting that successful asset/person create and update operations each add exactly one correctly identified non-sample event, and duplicate-tag/duplicate-identity failures add none.
+- [x] **Step 1: Add failing tests** asserting that successful asset/person create and update operations each add exactly one correctly identified non-sample event, and duplicate-tag/duplicate-identity failures add none.
 
 ```ts
 const sessionEvents = () => TestBed.inject(ActivityLogService).events().filter((event) => !event.isSample);
@@ -179,7 +179,7 @@ it('records a successful asset create but not a rejected duplicate tag', async (
 
 For people, use the existing `PeopleService` tests and duplicate identity test fixtures; assert the same event count invariant around `createPerson` and `updatePerson`.
 
-- [ ] **Step 2: Run the focused specs and confirm the new assertions fail.**
+- [x] **Step 2: Run the focused specs and confirm the new assertions fail.**
 
 Run:
 
@@ -189,7 +189,7 @@ Run:
 
 Expected: FAIL because successful writes do not yet record activity.
 
-- [ ] **Step 3: Instrument the existing successful write paths.** Inject `ActivityLogService` in the asset mock source; record after uniqueness/existence validation and state mutation for create/update. Inject it in `PeopleService`; record only after the people source emits the successful create/update result, including after any assigned-person-name synchronization succeeds. Compare old/new values to produce changed field names, excluding identifiers and timestamps; do not log an asset update from `updateAssignedPersonName`.
+- [x] **Step 3: Instrument the existing successful write paths.** Inject `ActivityLogService` in the asset mock source; record after uniqueness/existence validation and state mutation for create/update. Inject it in `PeopleService`; record only after the people source emits the successful create/update result, including after any assigned-person-name synchronization succeeds. Compare old/new values to produce changed field names, excluding identifiers and timestamps; do not log an asset update from `updateAssignedPersonName`.
 
 ```ts
 this.activityLog.record({
@@ -203,7 +203,7 @@ this.activityLog.record({
 
 For updates, pass the actual changed field names as `changedFields`; retain the existing write result and error behavior.
 
-- [ ] **Step 4: Run both focused specs and confirm they pass.**
+- [x] **Step 4: Run both focused specs and confirm they pass.**
 
 Run:
 
@@ -213,7 +213,7 @@ Run:
 
 Expected: PASS, including duplicate failures producing no events.
 
-- [ ] **Step 5: Add and run a name-synchronization regression test.** Update a person's name when the person owns an asset; assert exactly one person update event and no asset update event.
+- [x] **Step 5: Add and run a name-synchronization regression test.** Update a person's name when the person owns an asset; assert exactly one person update event and no asset update event.
 
 ```ts
 expect(sessionEvents().map((event) => event.entityType)).toEqual(['person']);
@@ -221,7 +221,7 @@ expect(sessionEvents().map((event) => event.entityType)).toEqual(['person']);
 
 Run the same focused specs; expected: PASS.
 
-- [ ] **Step 6: Commit the asset/person event integration.**
+- [x] **Step 6: Commit the asset/person event integration.**
 
 ```powershell
 git add src/app/features/assets/services/mock-asset-data-source.ts src/app/features/assets/services/mock-asset-data-source.spec.ts src/app/features/people/services/people.service.ts src/app/features/people/services/people.service.spec.ts
@@ -241,7 +241,7 @@ git commit -m "feat(activity): log asset and person changes" -m "Co-authored-by:
 - Location events use the location ID/name; work-order events use the work-order ID/title.
 - Log location deletion only after `LOCATION_DATA_SOURCE.deleteLocation` succeeds.
 
-- [ ] **Step 1: Add failing tests** for successful location create/update/delete and maintenance create/update; assert invalid references, in-use location deletion, and rejected source writes leave the session event count unchanged.
+- [x] **Step 1: Add failing tests** for successful location create/update/delete and maintenance create/update; assert invalid references, in-use location deletion, and rejected source writes leave the session event count unchanged.
 
 ```ts
 const events = () => TestBed.inject(ActivityLogService).events().filter((event) => !event.isSample);
@@ -263,7 +263,7 @@ it('records a successful location deletion and not an in-use deletion', async ()
 
 Build the maintenance cases with the existing asset and work-order fixtures; invalid asset IDs must not create an event.
 
-- [ ] **Step 2: Run the focused specs and confirm the new assertions fail.**
+- [x] **Step 2: Run the focused specs and confirm the new assertions fail.**
 
 Run:
 
@@ -273,7 +273,7 @@ Run:
 
 Expected: FAIL because successful writes do not yet record activity.
 
-- [ ] **Step 3: Add logging after successful source emissions.** In `LocationsService`, record create/update events in the successful source result and retain the resolved location name when deleting; record delete only after the delete observable completes successfully. In `MaintenanceService`, record create/update events after the work-order source emits; resolve the updated title from the returned work order and include only fields that actually changed.
+- [x] **Step 3: Add logging after successful source emissions.** In `LocationsService`, record create/update events in the successful source result and retain the resolved location name when deleting; record delete only after the delete observable completes successfully. In `MaintenanceService`, record create/update events after the work-order source emits; resolve the updated title from the returned work order and include only fields that actually changed.
 
 ```ts
 return sourceWrite$.pipe(
@@ -291,7 +291,7 @@ return sourceWrite$.pipe(
 
 Use the RxJS `tap` operator for successful emissions; do not catch or convert source errors.
 
-- [ ] **Step 4: Run the focused specs and confirm they pass.**
+- [x] **Step 4: Run the focused specs and confirm they pass.**
 
 Run:
 
@@ -301,7 +301,7 @@ Run:
 
 Expected: PASS, including no events for validation failures or failed writes.
 
-- [ ] **Step 5: Commit the location/maintenance event integration.**
+- [x] **Step 5: Commit the location/maintenance event integration.**
 
 ```powershell
 git add src/app/features/locations/services/locations.service.ts src/app/features/locations/services/locations.service.spec.ts src/app/features/maintenance/services/maintenance.service.ts src/app/features/maintenance/services/maintenance.service.spec.ts
@@ -327,7 +327,7 @@ git commit -m "feat(activity): log location and work order changes" -m "Co-autho
 - The page offers search, entity-type and action filters, newest-first order, and PrimeNG table pagination.
 - Resolve each event link to `/assets/:id`, `/people/:id`, `/locations`, or `/maintenance` (maintenance and locations have no detail route).
 
-- [ ] **Step 1: Add failing route and component tests.** Verify that the activity route is lazy-loaded and the breadcrumb resolves `/activity` to `shell.activity`. Add page tests for search, both filter groups, newest-first display, sample badges, update changed-field labels, empty/no-results states, and route targets.
+- [x] **Step 1: Add failing route and component tests.** Verify that the activity route is lazy-loaded and the breadcrumb resolves `/activity` to `shell.activity`. Add page tests for search, both filter groups, newest-first display, sample badges, update changed-field labels, empty/no-results states, and route targets.
 
 ```ts
 it('links events to their available detail or list route', () => {
@@ -338,7 +338,7 @@ it('links events to their available detail or list route', () => {
 });
 ```
 
-- [ ] **Step 2: Run the Activity and breadcrumb specs to confirm they fail.**
+- [x] **Step 2: Run the Activity and breadcrumb specs to confirm they fail.**
 
 Run:
 
@@ -348,13 +348,13 @@ Run:
 
 Expected: FAIL because the page and `/activity` route are not registered.
 
-- [ ] **Step 3: Implement the standalone lazy-loaded Activity page.** Use signals/computed values for search and filters; filter against entity name, actor, action, entity type, and changed field names; sort by `occurredAt` descending; use PrimeNG table pagination; render sample-vs-session labels and update field names. Format timestamps with `Intl.DateTimeFormat` using `LocaleService.locale()`. Use `RouterLink` to the routes above and provide empty and no-results copy.
+- [x] **Step 3: Implement the standalone lazy-loaded Activity page.** Use signals/computed values for search and filters; filter against entity name, actor, action, entity type, and changed field names; sort by `occurredAt` descending; use PrimeNG table pagination; render sample-vs-session labels and update field names. Format timestamps with `Intl.DateTimeFormat` using `LocaleService.locale()`. Use `RouterLink` to the routes above and provide empty and no-results copy.
 
-- [ ] **Step 4: Wire the route, navigation, and breadcrumb.** Add `/activity` before the wildcard route, replace the `href="#"` Activity item with `routerLink="/activity"` and the same active/mobile-close behavior as Maintenance, and return `shell.activity` from `App.breadcrumbKey` for `/activity`.
+- [x] **Step 4: Wire the route, navigation, and breadcrumb.** Add `/activity` before the wildcard route, replace the `href="#"` Activity item with `routerLink="/activity"` and the same active/mobile-close behavior as Maintenance, and return `shell.activity` from `App.breadcrumbKey` for `/activity`.
 
-- [ ] **Step 5: Add English and Arabic translations.** Add page title/description, entity and action labels, filter labels, sample/session badges, table headers, changed-fields copy, and empty/no-results messages to `activity` in each locale. Preserve existing keys and ensure `shell.activity` is translated in both files.
+- [x] **Step 5: Add English and Arabic translations.** Add page title/description, entity and action labels, filter labels, sample/session badges, table headers, changed-fields copy, and empty/no-results messages to `activity` in each locale. Preserve existing keys and ensure `shell.activity` is translated in both files.
 
-- [ ] **Step 6: Run the Activity and breadcrumb specs and confirm they pass.**
+- [x] **Step 6: Run the Activity and breadcrumb specs and confirm they pass.**
 
 Run:
 
@@ -364,7 +364,7 @@ Run:
 
 Expected: PASS for routing, filtering, display, and localized states.
 
-- [ ] **Step 7: Smoke-test the page in English and Arabic.** Start the development server, open `/activity`, switch the locale to Arabic, verify translated labels and `document.documentElement.dir === 'rtl'`, and check the page at 375px width for horizontal overflow. Switch back to English and verify the layout remains usable.
+- [x] **Step 7: Smoke-test the page in English and Arabic.** Start the development server, open `/activity`, switch the locale to Arabic, verify translated labels and `document.documentElement.dir === 'rtl'`, and check the page at 375px width for horizontal overflow. Switch back to English and verify the layout remains usable.
 
 Run:
 
@@ -374,7 +374,7 @@ Run:
 
 Expected: `/activity` loads; sample entries are visibly marked, an empty search result has its own message, and English/Arabic layouts work without horizontal overflow. Stop the development server after the check.
 
-- [ ] **Step 8: Commit the Activity page and app wiring.**
+- [x] **Step 8: Commit the Activity page and app wiring.**
 
 ```powershell
 git add src/app/features/activity src/app/app.routes.ts src/app/app.ts src/app/app.breadcrumb.spec.ts public/i18n/en.json public/i18n/ar.json
@@ -386,7 +386,7 @@ git commit -m "feat(activity): add activity timeline page" -m "Co-authored-by: C
 **Files:**
 - No new files; run repository verification against the completed feature.
 
-- [ ] **Step 1: Run the full test suite.**
+- [x] **Step 1: Run the full test suite.**
 
 Run from `D:\Asset-Management\asset-management`:
 
@@ -396,7 +396,7 @@ Run from `D:\Asset-Management\asset-management`:
 
 Expected: all tests pass, including the existing asset, people, locations, maintenance, route, and breadcrumb suites.
 
-- [ ] **Step 2: Run the production build.**
+- [x] **Step 2: Run the production build.**
 
 Run:
 
@@ -406,4 +406,4 @@ Run:
 
 Expected: build exits successfully. Record any pre-existing bundle-budget warning without expanding the Activity scope to fix unrelated budget configuration.
 
-- [ ] **Step 3: Inspect the final diff and repository state.** Confirm only the Activity feature, its integration points, translations, tests, and implementation commits changed. Leave unrelated pre-existing untracked files untouched.
+- [x] **Step 3: Inspect the final diff and repository state.** Confirm only the Activity feature, its integration points, translations, tests, and implementation commits changed. Leave unrelated pre-existing untracked files untouched.
