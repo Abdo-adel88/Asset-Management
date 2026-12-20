@@ -1,83 +1,92 @@
-# Task 2 Report — Assets and Dashboard Location IDs
+# Task 2 Report: Record Asset and Person Changes
 
-## Status
+## Implemented
 
-Implemented and committed on `feat/locations`.
-
-- Commit: `b15b9f8` — `feat: migrate assets to location IDs`
-- Commit contains only the 16 files listed in the Task 2 brief.
-- Required trailer included: `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`
+- Injected `ActivityLogService` into `MockAssetDataSource` and recorded asset create/update events only after validation and mock-state mutation.
+- Injected `ActivityLogService` into `PeopleService` and recorded create events after successful source emissions. Person update events are recorded only after the people source emits the update result; when a name change requires assigned-asset synchronization, logging occurs only after synchronization and the person update both succeed.
+- Update events list only actual changed field names. Identifiers and timestamps are excluded, and no field values are recorded.
+- `updateAssignedPersonName` does not create an asset event.
+- Added focused tests for successful asset/person creates and updates, duplicate tag/identity failures, missing-asset and synchronization failures, changed field names, and person-name synchronization producing exactly one person event.
 
 ## TDD Evidence
 
-### RED — tests first
+### RED
 
-Added the asset data-source, form, list, details, and Dashboard location tests before changing production code. Focused runs failed on the old string-based behavior:
+Command, run from `D:\Asset-Management\asset-management`:
 
-- `mock-asset-data-source.spec.ts`: expected 5 `loc-cairo` assets, received 0.
-- `asset-form.spec.ts`: submit still sent `location: "Cairo"` instead of `locationId`; an empty catalog still allowed a save.
-- `assets-list.spec.ts`: filter options used city names as values and `?location=Cairo` remained `"Cairo"` instead of resolving to `loc-cairo`.
-- `asset-details.spec.ts`: resolving `loc-cairo` returned `undefined` instead of `"Cairo"`.
-- `dashboard.service.spec.ts`: location distribution was empty instead of carrying the catalog label and stable filter ID. The first async assertion was then rewritten to await the observable; the clean RED run showed the expected assertion failure.
+```powershell
+.\node_modules\.bin\ng.cmd test --watch=false --include=src/app/features/assets/services/mock-asset-data-source.spec.ts --include=src/app/features/people/services/people.service.spec.ts
+```
 
-The later-added tests additionally cover catalog-load errors, the empty-catalog/save-disabled state, and mixed repeated ID/name query parameters.
+Result: exit 1. Both focused spec files built and ran; 5 activity assertions failed (2 asset, 3 people) because successful writes had not yet recorded session events. The other 14 tests passed.
 
-### GREEN — implementation and verification
+### GREEN
 
-- Initial focused pass had one test-only ordering mismatch in the expected sorted asset IDs; corrected the expectation and reran.
-- Final focused command: `ng test --watch=false` with the five Task 2 spec includes — **5 files, 10 tests passed**.
-- Full suite, run once before commit: `ng test --watch=false` — **16 files, 56 tests passed**.
-- `tsc --noEmit -p tsconfig.spec.json` — passed.
-- Parsed both translation JSON files — passed.
-- `ng build` — passed; reports the existing initial-bundle budget warning (838.25 kB against a 600 kB budget).
-- `git diff --check` on the Task 2 files — passed.
+The same focused command was run after implementation and again after the final review adjustments.
 
-## Committed Files
+Result: exit 0.
 
-1. `asset-management/src/app/features/assets/models/asset.model.ts`
-2. `asset-management/src/app/features/assets/services/mock-asset-data-source.ts`
-3. `asset-management/src/app/features/assets/services/mock-asset-data-source.spec.ts`
-4. `asset-management/src/app/features/assets/pages/asset-form/asset-form.ts`
-5. `asset-management/src/app/features/assets/pages/asset-form/asset-form.html`
-6. `asset-management/src/app/features/assets/pages/asset-form/asset-form.spec.ts`
-7. `asset-management/src/app/features/assets/pages/assets-list/assets-list.ts`
-8. `asset-management/src/app/features/assets/pages/assets-list/assets-list.html`
-9. `asset-management/src/app/features/assets/pages/assets-list/assets-list.spec.ts`
-10. `asset-management/src/app/features/assets/pages/asset-details/asset-details.ts`
-11. `asset-management/src/app/features/assets/pages/asset-details/asset-details.html`
-12. `asset-management/src/app/features/assets/pages/asset-details/asset-details.spec.ts`
-13. `asset-management/src/app/features/dashboard/services/dashboard.service.ts`
-14. `asset-management/src/app/features/dashboard/services/dashboard.service.spec.ts`
-15. `asset-management/public/i18n/en.json`
-16. `asset-management/public/i18n/ar.json`
+```text
+Test Files  2 passed (2)
+Tests       19 passed (19)
+```
 
-## Excluded and Remaining Worktree Changes
+## Self-Review
 
-Only the 16 files above were staged and committed. Existing People alignment changes, `app.routes.spec.ts`, `.vscode/`, docs, and SDD state were not staged or committed.
+- Reviewed the four-file diff and confirmed the event writes are limited to the requested successful create/update paths.
+- Confirmed duplicate validation, missing-asset, and failed name-synchronization paths produce no events; the synchronization regression checks that only a `person` event is recorded.
+- `git diff --check` passed.
+- Only the four Task 2 source/spec files were staged and committed.
+- The pre-existing modified `.superpowers/sdd/task-1-report.md` and untracked `docs/superpowers/plans/2026-12-16-locations-directory-layout.md` were not changed or staged.
+- The full suite and production build were not run; the requested focused asset/people specs passed.
 
-Two test-fixture-only updates remain unstaged and uncommitted because the Asset model contract change otherwise prevents the complete spec suite from type-checking:
+## Commit
 
-- `asset-management/src/app/features/people/services/people.service.spec.ts`
-- `asset-management/src/app/features/people/pages/person-details/person-details.spec.ts`
+- `6ab42c6` — `feat(activity): log asset and person changes`
 
-These only replace nested Asset fixture `location` values with `locationId: 'loc-cairo'`; People production code and migration behavior were not changed.
+## Task 2 Review Follow-up
 
-## Concern
+### Findings Addressed
 
-When an asset contains a location ID absent from the catalog, list/details/Dashboard currently fall back to displaying that raw ID so the value remains visible. The brief does not specify orphan-ID display behavior; confirm if a different fallback is preferred.
+- Excluded `assetTag` from asset update `changedFields`.
+- Excluded `employeeId` from person update `changedFields`.
+- Retained legitimate changed fields (`name`, `criticality`, and `department`) and continued recording field names only, never field values.
 
-## Review Finding Resolution
+### Focused Tests
 
-Updated the two People-side nested Asset fixtures from `location: 'Cairo'` to `locationId: 'loc-cairo'`.
+- `asset-management/src/app/features/assets/services/mock-asset-data-source.spec.ts` now changes `assetTag` alongside regular fields and asserts that only the regular field names are recorded.
+- `asset-management/src/app/features/people/services/people.service.spec.ts` now changes `employeeId` alongside regular fields and asserts that only the regular field names are recorded.
 
-Only these fixture hunks were staged and committed:
+### Verification
 
-- `asset-management/src/app/features/people/services/people.service.spec.ts`: two nested Asset fixtures.
-- `asset-management/src/app/features/people/pages/person-details/person-details.spec.ts`: the shared Asset fixture.
+Command, run from `D:\Asset-Management`:
 
-The pre-existing People table-alignment test hunk in `person-details.spec.ts` and all other People changes were left unstaged and uncommitted.
+```powershell
+Set-Location D:\Asset-Management\asset-management; .\node_modules\.bin\ng.cmd test --watch=false --include=src/app/features/assets/services/mock-asset-data-source.spec.ts --include=src/app/features/people/services/people.service.spec.ts
+```
 
-- Commit: `1101dd4` — `test(people): update asset location fixtures`
-- Trailer: `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`
-- Full-suite verification: `npm run test -- --watch=false` — **16 test files passed, 56 tests passed** (18.47s).
-- Note: `pnpm test -- --watch=false` could not start because the installed Corepack `pnpm.js` path is missing; the same full suite passed through the npm script.
+Output:
+
+```text
+> Building...
+√ Building...
+Application bundle generation complete. [3.980 seconds] - 2026-12-20T14:27:27.621Z
+
+ RUN  v5.1.2 D:/Asset-Management/asset-management
+
+
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  16:27:28
+   Duration  10.66s (tests 53%, environment 33%, setup 12%, transform 2%)
+```
+
+### Commit
+
+- `8938950` — `fix(activity): exclude asset and person identifiers`
+
+### Self-Review
+
+- Confirmed both identifier-change regressions failed before the service changes because their identifiers appeared in `changedFields`, then passed with the exclusions.
+- Reviewed the focused diff: the only implementation changes add the asset/person identifiers to their existing excluded-field sets; expected non-identifier fields remain unchanged.
+- `git diff --check` passed, and only the four requested code/spec files were included in the fix commit.
