@@ -139,4 +139,16 @@ describe('ActivityList', () => {
     expect(page.eventLink(events[2])).toBe('/locations');
     expect(page.eventLink(events[3])).toBe('/maintenance');
   });
+
+  it('links sample assets and people to seeded detail IDs', () => {
+    const sampleEvents = new ActivityLogService().events().filter((event) => event.isSample);
+    const sampleAsset = sampleEvents.find((event) => event.entityType === 'asset');
+    const samplePerson = sampleEvents.find((event) => event.entityType === 'person');
+    const page = createPage(sampleEvents);
+
+    expect(sampleAsset?.entityId).toBe('asset-1');
+    expect(samplePerson?.entityId).toBe('emp-1');
+    expect(page.eventLink(sampleAsset!)).toBe('/assets/asset-1');
+    expect(page.eventLink(samplePerson!)).toBe('/people/emp-1');
+  });
 });

@@ -87,8 +87,6 @@ export class MaintenanceService {
       'assetId',
       'createdAt',
       'updatedAt',
-      'reportedAt',
-      'scheduledFor',
     ]);
     const previous = existing as unknown as Record<string, unknown>;
     const current = updated as unknown as Record<string, unknown>;

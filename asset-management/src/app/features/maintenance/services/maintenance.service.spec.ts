@@ -222,11 +222,26 @@ describe('MaintenanceService', () => {
       entityId: updated.id,
       entityName: 'Battery replacement - urgent',
       action: 'updated',
-      changedFields: ['title', 'priority', 'status'],
+      changedFields: ['title', 'priority', 'status', 'reportedAt', 'scheduledFor'],
     });
     expect(getRecordedEvents()[0].changedFields).not.toContain('assetId');
-    expect(getRecordedEvents()[0].changedFields).not.toContain('reportedAt');
-    expect(getRecordedEvents()[0].changedFields).not.toContain('scheduledFor');
+    expect(getRecordedEvents()[0].changedFields).not.toContain('2026-12-10');
+    expect(getRecordedEvents()[0].changedFields).not.toContain('2026-12-21');
+  });
+
+  it('records changed business-date field names for date-only updates', async () => {
+    const service = createService();
+
+    await firstValueFrom(
+      service.updateWorkOrder('wo-1', {
+        reportedAt: '2026-12-10',
+        scheduledFor: '2026-12-21',
+      }),
+    );
+
+    expect(getRecordedEvents()[0].changedFields).toEqual(['reportedAt', 'scheduledFor']);
+    expect(getRecordedEvents()[0].changedFields).not.toContain('2026-12-10');
+    expect(getRecordedEvents()[0].changedFields).not.toContain('2026-12-21');
   });
 
   it('does not record work-order writes rejected by the source', async () => {

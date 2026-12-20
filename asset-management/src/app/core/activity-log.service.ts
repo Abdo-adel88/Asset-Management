@@ -5,8 +5,8 @@ const SAMPLE_ACTIVITY_EVENTS: ActivityEvent[] = [
   {
     id: 'activity-sample-asset',
     entityType: 'asset',
-    entityId: 'asset-laptop-001',
-    entityName: 'Dell Latitude 5450',
+    entityId: 'asset-1',
+    entityName: 'Dell Latitude 7440',
     action: 'created',
     actorName: 'Nour Salah',
     occurredAt: '2026-01-15T08:30:00.000Z',
@@ -15,8 +15,8 @@ const SAMPLE_ACTIVITY_EVENTS: ActivityEvent[] = [
   {
     id: 'activity-sample-person',
     entityType: 'person',
-    entityId: 'person-001',
-    entityName: 'Mariam Hassan',
+    entityId: 'emp-1',
+    entityName: 'Ahmed Hassan',
     action: 'updated',
     actorName: 'Nour Salah',
     occurredAt: '2026-02-04T10:15:00.000Z',
