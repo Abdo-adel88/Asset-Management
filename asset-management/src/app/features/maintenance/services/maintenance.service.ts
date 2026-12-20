@@ -32,15 +32,14 @@ export class MaintenanceService {
 
         return {
           summary: this.getSummary(workOrders),
+          assets: assets.map(({ id, assetTag, name }) => ({ id, assetTag, name })),
           workOrders: rows.filter((row) => this.matchesQuery(row, query)),
         };
       }),
     );
   }
 
-  createWorkOrder(
-    workOrder: Omit<MaintenanceWorkOrder, 'id'>,
-  ): Observable<MaintenanceWorkOrder> {
+  createWorkOrder(workOrder: Omit<MaintenanceWorkOrder, 'id'>): Observable<MaintenanceWorkOrder> {
     return this.requireAsset(workOrder.assetId).pipe(
       switchMap(() => this.source.createWorkOrder(workOrder)),
     );
@@ -63,17 +62,14 @@ export class MaintenanceService {
   }
 
   private requireAsset(assetId: string): Observable<Asset> {
-    return this.assetSource.getAsset(assetId).pipe(
-      switchMap((asset) =>
-        asset ? of(asset) : throwError(() => new Error('Asset not found')),
-      ),
-    );
+    return this.assetSource
+      .getAsset(assetId)
+      .pipe(
+        switchMap((asset) => (asset ? of(asset) : throwError(() => new Error('Asset not found')))),
+      );
   }
 
-  private toDirectoryRow(
-    workOrder: MaintenanceWorkOrder,
-    asset: Asset,
-  ): MaintenanceWorkOrderRow {
+  private toDirectoryRow(workOrder: MaintenanceWorkOrder, asset: Asset): MaintenanceWorkOrderRow {
     return {
       ...workOrder,
       assetTag: asset.assetTag,
@@ -97,10 +93,8 @@ export class MaintenanceService {
       [row.title, row.description, row.assetTag, row.assetName].some((value) =>
         value.toLocaleLowerCase().includes(search),
       );
-    const matchesStatus =
-      !query.statuses.length || query.statuses.includes(row.status);
-    const matchesPriority =
-      !query.priorities.length || query.priorities.includes(row.priority);
+    const matchesStatus = !query.statuses.length || query.statuses.includes(row.status);
+    const matchesPriority = !query.priorities.length || query.priorities.includes(row.priority);
 
     return matchesSearch && matchesStatus && matchesPriority;
   }

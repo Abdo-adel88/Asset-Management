@@ -56,9 +56,14 @@ import { LocaleService } from './core/locale.service';
             <i class="pi pi-building"></i><span>{{ 'shell.locations' | transloco }}</span>
           </a>
           <p class="nav-label">{{ 'shell.operations' | transloco }}</p>
-          <a href="#"
-            ><i class="pi pi-wrench"></i><span>{{ 'shell.maintenance' | transloco }}</span></a
+          <a
+            routerLink="/maintenance"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: false }"
+            (click)="closeMobileNav()"
           >
+            <i class="pi pi-wrench"></i><span>{{ 'shell.maintenance' | transloco }}</span>
+          </a>
           <a href="#"
             ><i class="pi pi-history"></i><span>{{ 'shell.activity' | transloco }}</span></a
           >
@@ -154,6 +159,7 @@ export class App {
     if (this.router.url.startsWith('/dashboard')) return 'shell.dashboard';
     if (this.router.url.startsWith('/people')) return 'shell.people';
     if (this.router.url.startsWith('/locations')) return 'shell.locations';
+    if (this.router.url.startsWith('/maintenance')) return 'shell.maintenance';
     return 'shell.assets';
   }
 

@@ -1,0 +1,329 @@
+<main class="maintenance-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ 'shell.product' | transloco }}</p>
+      <h1>{{ 'maintenance.title' | transloco }}</h1>
+      <p>{{ 'maintenance.description' | transloco }}</p>
+    </div>
+    <p-button
+      [label]="'maintenance.addWorkOrder' | transloco"
+      icon="pi pi-plus"
+      [disabled]="loading() || !assetOptions().length"
+      (onClick)="openCreateDialog()"
+    />
+  </header>
+
+  @if (successMessage()) {
+    <p class="success-feedback" role="status" aria-live="polite">
+      {{ successMessage() | transloco }}
+    </p>
+  }
+
+  <section class="summary-grid" [attr.aria-label]="'maintenance.summaryTitle' | transloco">
+    @if (summary(); as totals) {
+      <article class="summary-card">
+        <span>{{ 'maintenance.total' | transloco }}</span>
+        <strong>{{ totals.total }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>{{ 'maintenance.status.open' | transloco }}</span>
+        <strong>{{ totals.open }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>{{ 'maintenance.status.inProgress' | transloco }}</span>
+        <strong>{{ totals.inProgress }}</strong>
+      </article>
+      <article class="summary-card">
+        <span>{{ 'maintenance.status.completed' | transloco }}</span>
+        <strong>{{ totals.completed }}</strong>
+      </article>
+    } @else if (loading()) {
+      <p class="summary-state" aria-live="polite">{{ 'maintenance.loading' | transloco }}</p>
+    } @else {
+      <p class="summary-state" role="alert">{{ loadError() | transloco }}</p>
+    }
+  </section>
+
+  <section class="directory-panel">
+    <div class="toolbar">
+      <label class="search-box">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          pInputText
+          type="search"
+          [value]="query().search"
+          (input)="onSearch($any($event.target).value)"
+          [placeholder]="'maintenance.searchPlaceholder' | transloco"
+          [attr.aria-label]="'maintenance.searchPlaceholder' | transloco"
+        />
+      </label>
+      <p-multiselect
+        [options]="statusOptions"
+        optionLabel="labelKey"
+        optionValue="value"
+        [ngModel]="query().statuses"
+        (ngModelChange)="onStatusesChange($event)"
+        [placeholder]="'maintenance.statusFilter' | transloco"
+        [ariaLabel]="'maintenance.statusFilter' | transloco"
+      >
+        <ng-template #item let-option>{{ option.labelKey | transloco }}</ng-template>
+        <ng-template #selectedItems let-options>
+          @for (option of options; track option.value) {
+            <span>{{ option.labelKey | transloco }}</span>
+          }
+        </ng-template>
+      </p-multiselect>
+      <p-multiselect
+        [options]="priorityOptions"
+        optionLabel="labelKey"
+        optionValue="value"
+        [ngModel]="query().priorities"
+        (ngModelChange)="onPrioritiesChange($event)"
+        [placeholder]="'maintenance.priorityFilter' | transloco"
+        [ariaLabel]="'maintenance.priorityFilter' | transloco"
+      >
+        <ng-template #item let-option>{{ option.labelKey | transloco }}</ng-template>
+        <ng-template #selectedItems let-options>
+          @for (option of options; track option.value) {
+            <span>{{ option.labelKey | transloco }}</span>
+          }
+        </ng-template>
+      </p-multiselect>
+      @if (query().search || query().statuses.length || query().priorities.length) {
+        <p-button
+          [label]="'maintenance.clearFilters' | transloco"
+          severity="secondary"
+          [text]="true"
+          (onClick)="clearFilters()"
+        />
+      }
+    </div>
+
+    @if (loadError()) {
+      <div class="state state-error" role="alert">
+        <i class="pi pi-exclamation-circle"></i>
+        <h2>{{ loadError() | transloco }}</h2>
+        <p-button
+          [label]="'maintenance.retry' | transloco"
+          icon="pi pi-refresh"
+          (onClick)="retry()"
+        />
+      </div>
+    } @else if (loading()) {
+      <div class="state" aria-live="polite">
+        <i class="pi pi-spin pi-spinner"></i>
+        <p>{{ 'maintenance.loading' | transloco }}</p>
+      </div>
+    } @else if (directory()?.workOrders?.length === 0) {
+      @if (directory()?.summary?.total === 0 && directory()?.assets?.length === 0) {
+        <div class="state">
+          <i class="pi pi-box"></i>
+          <h2>{{ 'maintenance.noAssetsTitle' | transloco }}</h2>
+          <p>{{ 'maintenance.noAssetsDescription' | transloco }}</p>
+          <a routerLink="/assets">{{ 'maintenance.goToAssets' | transloco }}</a>
+        </div>
+      } @else if (directory()?.summary?.total === 0) {
+        <div class="state">
+          <i class="pi pi-wrench"></i>
+          <h2>{{ 'maintenance.emptyTitle' | transloco }}</h2>
+          <p>{{ 'maintenance.emptyDescription' | transloco }}</p>
+          <p-button
+            [label]="'maintenance.addWorkOrder' | transloco"
+            icon="pi pi-plus"
+            (onClick)="openCreateDialog()"
+          />
+        </div>
+      } @else {
+        <div class="state">
+          <i class="pi pi-search"></i>
+          <h2>{{ 'maintenance.noResultsTitle' | transloco }}</h2>
+          <p>{{ 'maintenance.noResultsDescription' | transloco }}</p>
+          <p-button
+            [label]="'maintenance.clearFilters' | transloco"
+            severity="secondary"
+            (onClick)="clearFilters()"
+          />
+        </div>
+      }
+    } @else {
+      <div class="table-scroll-wrapper">
+        <p-table [value]="directory()?.workOrders ?? []" [tableStyle]="{ 'min-width': '760px' }">
+          <ng-template #header>
+            <tr>
+              <th>{{ 'maintenance.workOrder' | transloco }}</th>
+              <th>{{ 'maintenance.asset' | transloco }}</th>
+              <th>{{ 'maintenance.priorityLabel' | transloco }}</th>
+              <th>{{ 'maintenance.reportedAt' | transloco }}</th>
+              <th>{{ 'maintenance.statusLabel' | transloco }}</th>
+              <th>{{ 'maintenance.actions' | transloco }}</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-workOrder>
+            <tr>
+              <td>
+                <strong>{{ workOrder.title }}</strong>
+                <small class="description">{{ workOrder.description }}</small>
+              </td>
+              <td>
+                <strong>{{ workOrder.assetTag }}</strong>
+                <small class="description">{{ workOrder.assetName }}</small>
+              </td>
+              <td>{{ priorityLabelKey(workOrder.priority) | transloco }}</td>
+              <td>{{ workOrder.reportedAt | date: 'mediumDate' : undefined : locale.locale() }}</td>
+              <td>
+                <span class="status-label" [attr.data-status]="workOrder.status">
+                  {{ statusLabelKey(workOrder.status) | transloco }}
+                </span>
+              </td>
+              <td>
+                <p-button
+                  [label]="'maintenance.editWorkOrder' | transloco"
+                  icon="pi pi-pencil"
+                  severity="secondary"
+                  [text]="true"
+                  [ariaLabel]="('maintenance.editWorkOrder' | transloco) + ' ' + workOrder.title"
+                  (onClick)="openEditDialog(workOrder)"
+                />
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    }
+  </section>
+
+  <p-dialog
+    [visible]="dialogVisible()"
+    (visibleChange)="dialogVisible.set($event)"
+    [header]="
+      (editingWorkOrder() ? 'maintenance.editWorkOrder' : 'maintenance.addWorkOrder') | transloco
+    "
+    [modal]="true"
+    styleClass="maintenance-dialog"
+  >
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      @if (submitAttempted() && form.invalid) {
+        <div class="form-error" role="alert">{{ 'maintenance.formError' | transloco }}</div>
+      }
+      <div class="form-field">
+        <label for="work-order-asset">{{ 'maintenance.asset' | transloco }}</label>
+        <p-select
+          inputId="work-order-asset"
+          [options]="assetOptions()"
+          optionLabel="label"
+          optionValue="value"
+          formControlName="assetId"
+          [placeholder]="'maintenance.selectAsset' | transloco"
+          [ariaLabel]="'maintenance.asset' | transloco"
+        />
+        @if (form.controls.assetId.touched && form.controls.assetId.invalid) {
+          <small class="field-error">{{ 'maintenance.required' | transloco }}</small>
+        }
+      </div>
+      <div class="form-field">
+        <label for="work-order-title">{{ 'maintenance.titleField' | transloco }}</label>
+        <input id="work-order-title" pInputText type="text" formControlName="title" />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <small class="field-error">{{ 'maintenance.required' | transloco }}</small>
+        }
+      </div>
+      <div class="form-field">
+        <label for="work-order-description">{{ 'maintenance.descriptionField' | transloco }}</label>
+        <textarea id="work-order-description" formControlName="description" rows="3"></textarea>
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+          <small class="field-error">{{ 'maintenance.required' | transloco }}</small>
+        }
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="work-order-priority">{{ 'maintenance.priorityLabel' | transloco }}</label>
+          <p-select
+            inputId="work-order-priority"
+            [options]="priorityOptions"
+            optionLabel="labelKey"
+            optionValue="value"
+            formControlName="priority"
+            [ariaLabel]="'maintenance.priorityLabel' | transloco"
+          >
+            <ng-template #selectedItem let-option>{{ option.labelKey | transloco }}</ng-template>
+            <ng-template #item let-option>{{ option.labelKey | transloco }}</ng-template>
+          </p-select>
+        </div>
+        <div class="form-field">
+          <label for="work-order-status">{{ 'maintenance.statusLabel' | transloco }}</label>
+          <p-select
+            inputId="work-order-status"
+            [options]="statusOptions"
+            optionLabel="labelKey"
+            optionValue="value"
+            formControlName="status"
+            [ariaLabel]="'maintenance.statusLabel' | transloco"
+          >
+            <ng-template #selectedItem let-option>{{ option.labelKey | transloco }}</ng-template>
+            <ng-template #item let-option>{{ option.labelKey | transloco }}</ng-template>
+          </p-select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="work-order-reported">{{ 'maintenance.reportedAt' | transloco }}</label>
+          <input id="work-order-reported" pInputText type="date" formControlName="reportedAt" />
+          @if (form.controls.reportedAt.touched && form.controls.reportedAt.invalid) {
+            <small class="field-error">{{ 'maintenance.required' | transloco }}</small>
+          }
+        </div>
+        <div class="form-field">
+          <label for="work-order-scheduled">{{ 'maintenance.scheduledFor' | transloco }}</label>
+          <input id="work-order-scheduled" pInputText type="date" formControlName="scheduledFor" />
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="work-order-resolution">{{ 'maintenance.resolutionNote' | transloco }}</label>
+        <textarea id="work-order-resolution" formControlName="resolutionNote" rows="2"></textarea>
+      </div>
+      @if (saveError()) {
+        <div class="save-error" role="alert">{{ saveError() | transloco }}</div>
+      }
+      <div class="dialog-actions">
+        <p-button
+          [label]="'maintenance.cancel' | transloco"
+          severity="secondary"
+          [text]="true"
+          type="button"
+          (onClick)="dialogVisible.set(false)"
+        />
+        <p-button
+          [label]="'maintenance.save' | transloco"
+          icon="pi pi-check"
+          type="submit"
+          [loading]="saving()"
+        />
+      </div>
+    </form>
+  </p-dialog>
+
+  <p-dialog
+    [visible]="statusConfirmationVisible()"
+    [header]="'maintenance.confirmStatusChange' | transloco"
+    [modal]="true"
+    [closable]="false"
+    styleClass="status-confirmation-dialog"
+  >
+    <p>{{ 'maintenance.confirmStatusChangeDescription' | transloco }}</p>
+    <div class="dialog-actions">
+      <p-button
+        [label]="'maintenance.cancel' | transloco"
+        severity="secondary"
+        [text]="true"
+        type="button"
+        (onClick)="cancelStatusChange()"
+      />
+      <p-button
+        [label]="'maintenance.confirm' | transloco"
+        icon="pi pi-check"
+        type="button"
+        (onClick)="confirmStatusChange()"
+      />
+    </div>
+  </p-dialog>
+</main>

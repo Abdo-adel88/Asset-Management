@@ -33,5 +33,12 @@ export interface MaintenanceSummary {
 
 export interface MaintenanceDirectory {
   summary: MaintenanceSummary;
+  assets: MaintenanceAssetOption[];
   workOrders: MaintenanceWorkOrderRow[];
+}
+
+export interface MaintenanceAssetOption {
+  id: string;
+  assetTag: string;
+  name: string;
 }

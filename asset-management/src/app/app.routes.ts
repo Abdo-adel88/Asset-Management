@@ -22,5 +22,12 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/locations/locations.routes').then((module) => module.LOCATIONS_ROUTES),
   },
+  {
+    path: 'maintenance',
+    loadChildren: () =>
+      import('./features/maintenance/maintenance.routes').then(
+        (module) => module.MAINTENANCE_ROUTES,
+      ),
+  },
   { path: '**', redirectTo: 'assets' },
 ];

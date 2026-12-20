@@ -12,6 +12,10 @@ management system with technician assignment, history, or backend integration.
 - Show a searchable work-order table with filters for status and priority.
 - Show full-dataset summary counts for all, open, in-progress, and completed work orders.
 - Support creating and editing a work order in a modal reactive form.
+- Populate the work-order asset selector from the full existing asset catalog, not only assets
+  already linked to work orders.
+- Identify changed fields before updating an existing work order and show success feedback after
+  saves. Confirm status changes before persisting them.
 - Support statuses `open`, `inProgress`, `completed`, and `cancelled`, and priorities
   `low`, `medium`, `high`, and `urgent`.
 - Require an asset, issue title, description, priority, and reported date. Scheduled date and
@@ -27,7 +31,8 @@ management system with technician assignment, history, or backend integration.
   `features/maintenance/models`.
 - Add a `MaintenanceDataSource` injection token with a deterministic in-memory mock source.
 - Add a `MaintenanceService` that composes work orders with existing asset records for display,
-  validates references, and exposes list/create/update operations.
+  provides the asset options for the form, validates references, and exposes list/create/update
+  operations.
 - Keep loading and dialog state in the page component; keep filtering, joining, and validation
   in the service/data-source layer, following existing feature patterns.
 - Do not add a backend contract or dependency.

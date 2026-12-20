@@ -8,9 +8,7 @@ export const MAINTENANCE_DATA_SOURCE = new InjectionToken<MaintenanceDataSource>
 
 export interface MaintenanceDataSource {
   getWorkOrders(): Observable<MaintenanceWorkOrder[]>;
-  createWorkOrder(
-    workOrder: Omit<MaintenanceWorkOrder, 'id'>,
-  ): Observable<MaintenanceWorkOrder>;
+  createWorkOrder(workOrder: Omit<MaintenanceWorkOrder, 'id'>): Observable<MaintenanceWorkOrder>;
   updateWorkOrder(
     id: string,
     changes: Partial<Omit<MaintenanceWorkOrder, 'id'>>,

@@ -132,6 +132,11 @@ describe('MaintenanceService', () => {
       assetTag: 'AST-1001',
       assetName: 'Dell Laptop',
     });
+    expect(directory.assets).toEqual([
+      { id: 'asset-1', assetTag: 'AST-1001', name: 'Dell Laptop' },
+      { id: 'asset-2', assetTag: 'AST-1002', name: 'HP Monitor' },
+      { id: 'asset-3', assetTag: 'AST-1003', name: 'Cisco Switch' },
+    ]);
     expect(directory.summary).toEqual({ total: 3, open: 1, inProgress: 1, completed: 1 });
   });
 
