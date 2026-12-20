@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
+import { ActivityLogService } from '../../../core/activity-log.service';
 import { Asset, AssetQuery } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE, AssetDataSource } from '../../assets/services/asset-data-source';
 import { MockAssetDataSource } from '../../assets/services/mock-asset-data-source';
@@ -154,10 +155,81 @@ describe('PeopleService', () => {
 
   it('returns explicit duplicate identity errors and never creates duplicates', async () => {
     const service = TestBed.inject(PeopleService);
+    const before = sessionEvents().length;
     await expect(firstValueFrom(service.createPerson({
       employeeId: 'EMP-001', name: 'Duplicate', email: 'duplicate@example.com',
       department: 'IT', jobTitle: 'Analyst', locationId: 'loc-cairo', employmentStatus: 'active',
     }))).rejects.toThrow('Employee ID or email already exists');
+    expect(sessionEvents()).toHaveLength(before);
+  });
+
+  it('records a successful person create but not a rejected duplicate identity', async () => {
+    const service = TestBed.inject(PeopleService);
+    const person = {
+      employeeId: 'EMP-NEW',
+      name: 'New Person',
+      email: 'new.person@example.com',
+      department: 'IT',
+      jobTitle: 'Analyst',
+      locationId: 'loc-cairo',
+      employmentStatus: 'active' as const,
+    };
+    const before = sessionEvents().length;
+
+    const created = await firstValueFrom(service.createPerson(person));
+    expect(sessionEvents()).toHaveLength(before + 1);
+    expect(sessionEvents()[0]).toMatchObject({
+      entityType: 'person',
+      entityId: created.id,
+      entityName: person.name,
+      action: 'created',
+      isSample: false,
+    });
+
+    await expect(firstValueFrom(service.createPerson(person))).rejects.toThrow(
+      'Employee ID or email already exists',
+    );
+    expect(sessionEvents()).toHaveLength(before + 1);
+  });
+
+  it('records changed person fields only after a successful update', async () => {
+    const service = TestBed.inject(PeopleService);
+    const before = sessionEvents().length;
+
+    const updated = await firstValueFrom(service.updatePerson('emp-1', {
+      name: 'Ahmed Updated',
+      department: 'Operations',
+    }));
+
+    expect(sessionEvents()).toHaveLength(before + 1);
+    expect(sessionEvents()[0]).toMatchObject({
+      entityType: 'person',
+      entityId: updated.id,
+      entityName: updated.name,
+      action: 'updated',
+      changedFields: ['name', 'department'],
+      isSample: false,
+    });
+  });
+
+  it('records one person update and no asset update when synchronizing a changed name', async () => {
+    const service = TestBed.inject(PeopleService);
+    const before = sessionEvents().length;
+
+    await firstValueFrom(service.updatePerson('emp-1', { name: 'Ahmed Updated' }));
+
+    expect(sessionEvents()).toHaveLength(before + 1);
+    expect(sessionEvents().map((event) => event.entityType)).toEqual(['person']);
+  });
+
+  it('does not record a duplicate-identity update failure', async () => {
+    const service = TestBed.inject(PeopleService);
+    const before = sessionEvents().length;
+
+    await expect(firstValueFrom(service.updatePerson('emp-1', {
+      employeeId: 'EMP-002',
+    }))).rejects.toThrow('Employee ID or email already exists');
+    expect(sessionEvents()).toHaveLength(before);
   });
 
   it('updates identity, synchronizes changed names, and skips synchronization for unchanged names', async () => {
@@ -209,9 +281,11 @@ describe('PeopleService', () => {
       ],
     });
 
+    const before = sessionEvents().length;
     await expect(firstValueFrom(TestBed.inject(PeopleService).updatePerson('emp-a', { name: 'After Name' })))
       .rejects.toThrow('asset sync failed');
     expect(peopleSource.updatePerson).not.toHaveBeenCalled();
+    expect(sessionEvents()).toHaveLength(before);
   });
 });
 
@@ -257,4 +331,8 @@ function makeAssignedAsset(id: string, personId: string): Asset {
     createdAt: '2025-01-01',
     updatedAt: '2025-01-01',
   };
+}
+
+function sessionEvents() {
+  return TestBed.inject(ActivityLogService).events().filter((event) => !event.isSample);
 }

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, combineLatest, switchMap, throwError } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
+import { ActivityLogService } from '../../../core/activity-log.service';
 import { Asset } from '../../assets/models/asset.model';
 import { ASSET_DATA_SOURCE } from '../../assets/services/asset-data-source';
 import { getAllAssets } from '../../assets/services/get-all-assets';
@@ -17,6 +18,7 @@ import { PEOPLE_DATA_SOURCE } from './people-data-source';
 export class PeopleService {
   private readonly peopleSource = inject(PEOPLE_DATA_SOURCE);
   private readonly assetSource = inject(ASSET_DATA_SOURCE);
+  private readonly activityLog = inject(ActivityLogService);
 
   getDirectory(query: PeopleQuery): Observable<PeopleDirectory> {
     return combineLatest([
@@ -60,7 +62,16 @@ export class PeopleService {
     return this.peopleSource.isIdentityAvailable(person.employeeId, person.email).pipe(
       switchMap((available) =>
         available
-          ? this.peopleSource.createPerson(person)
+          ? this.peopleSource.createPerson(person).pipe(
+              tap((created) =>
+                this.activityLog.record({
+                  entityType: 'person',
+                  entityId: created.id,
+                  entityName: created.name,
+                  action: 'created',
+                }),
+              ),
+            )
           : throwError(() => new Error('Employee ID or email already exists')),
       ),
     );
@@ -90,9 +101,12 @@ export class PeopleService {
             if (synchronize) {
               return synchronize.pipe(
                 switchMap(() => this.peopleSource.updatePerson(id, normalizedChanges)),
+                tap((updated) => this.recordPersonUpdate(existing, updated)),
               );
             }
-            return this.peopleSource.updatePerson(id, normalizedChanges);
+            return this.peopleSource.updatePerson(id, normalizedChanges).pipe(
+              tap((updated) => this.recordPersonUpdate(existing, updated)),
+            );
           }),
         );
       }),
@@ -170,5 +184,24 @@ export class PeopleService {
 
   private normalize(value: string): string {
     return value.trim().toLocaleLowerCase();
+  }
+
+  private recordPersonUpdate(existing: Person, updated: Person): void {
+    const excludedFields = new Set(['id', 'createdAt', 'updatedAt']);
+    const previous = existing as unknown as Record<string, unknown>;
+    const current = updated as unknown as Record<string, unknown>;
+    const changedFields = Object.keys(current).filter(
+      (field) =>
+        !excludedFields.has(field) &&
+        JSON.stringify(previous[field]) !== JSON.stringify(current[field]),
+    );
+
+    this.activityLog.record({
+      entityType: 'person',
+      entityId: updated.id,
+      entityName: updated.name,
+      action: 'updated',
+      changedFields,
+    });
   }
 }

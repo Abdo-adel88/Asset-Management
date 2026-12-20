@@ -1,10 +1,13 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, delay, of, throwError } from 'rxjs';
+import { ActivityLogService } from '../../../core/activity-log.service';
 import { Asset, AssetPage, AssetQuery, AssetSummary } from '../models/asset.model';
 import { AssetDataSource } from './asset-data-source';
 
 @Injectable({ providedIn: 'root' })
 export class MockAssetDataSource implements AssetDataSource {
+  private readonly activityLog = inject(ActivityLogService);
+
   private assets: Asset[] = [
     {
       id: 'asset-1',
@@ -264,6 +267,12 @@ export class MockAssetDataSource implements AssetDataSource {
     const now = new Date().toISOString();
     const created: Asset = { ...asset, id: `asset-${Date.now()}`, createdAt: now, updatedAt: now };
     this.assets = [created, ...this.assets];
+    this.activityLog.record({
+      entityType: 'asset',
+      entityId: created.id,
+      entityName: created.name,
+      action: 'created',
+    });
     return of(created).pipe(delay(220));
   }
 
@@ -275,8 +284,16 @@ export class MockAssetDataSource implements AssetDataSource {
       return throwError(() => new Error('Asset Tag already exists'));
     }
 
-    const updated = { ...this.assets[index], ...changes, updatedAt: new Date().toISOString() };
+    const existing = this.assets[index];
+    const updated = { ...existing, ...changes, updatedAt: new Date().toISOString() };
     this.assets = this.assets.map((asset) => (asset.id === id ? updated : asset));
+    this.activityLog.record({
+      entityType: 'asset',
+      entityId: updated.id,
+      entityName: updated.name,
+      action: 'updated',
+      changedFields: this.changedFields(existing, updated),
+    });
     return of(updated).pipe(delay(220));
   }
 
@@ -307,6 +324,18 @@ export class MockAssetDataSource implements AssetDataSource {
       (asset) =>
         asset.id !== excludedId &&
         asset.assetTag.toLocaleLowerCase() === assetTag.trim().toLocaleLowerCase(),
+    );
+  }
+
+  private changedFields(before: Asset, after: Asset): string[] {
+    const excludedFields = new Set(['id', 'createdAt', 'updatedAt']);
+    const previous = before as unknown as Record<string, unknown>;
+    const current = after as unknown as Record<string, unknown>;
+
+    return Object.keys(current).filter(
+      (field) =>
+        !excludedFields.has(field) &&
+        JSON.stringify(previous[field]) !== JSON.stringify(current[field]),
     );
   }
 }

@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { ActivityLogService } from '../../../core/activity-log.service';
+import { Asset } from '../models/asset.model';
 import { MockAssetDataSource } from './mock-asset-data-source';
 
 describe('MockAssetDataSource', () => {
@@ -7,6 +9,57 @@ describe('MockAssetDataSource', () => {
     TestBed.configureTestingModule({
       providers: [MockAssetDataSource],
     });
+  });
+
+  it('records a successful asset create but not a rejected duplicate tag', async () => {
+    const source = TestBed.inject(MockAssetDataSource);
+    const before = sessionEvents().length;
+
+    const created = await firstValueFrom(source.createAsset(validAssetInput));
+    expect(sessionEvents()).toHaveLength(before + 1);
+    expect(sessionEvents()[0]).toMatchObject({
+      entityType: 'asset',
+      entityId: created.id,
+      entityName: validAssetInput.name,
+      action: 'created',
+      isSample: false,
+    });
+
+    await expect(firstValueFrom(source.createAsset(validAssetInput))).rejects.toThrow(
+      'Asset Tag already exists',
+    );
+    expect(sessionEvents()).toHaveLength(before + 1);
+  });
+
+  it('records only changed field names for successful asset updates', async () => {
+    const source = TestBed.inject(MockAssetDataSource);
+    const before = sessionEvents().length;
+
+    const updated = await firstValueFrom(source.updateAsset('asset-1', {
+      name: 'Updated laptop',
+      criticality: 'medium',
+    }));
+
+    expect(sessionEvents()).toHaveLength(before + 1);
+    expect(sessionEvents()[0]).toMatchObject({
+      entityType: 'asset',
+      entityId: updated.id,
+      entityName: updated.name,
+      action: 'updated',
+      changedFields: ['name', 'criticality'],
+      isSample: false,
+    });
+  });
+
+  it('does not record failed or related assigned-person name updates', async () => {
+    const source = TestBed.inject(MockAssetDataSource);
+    const before = sessionEvents().length;
+
+    await expect(firstValueFrom(source.updateAsset('missing', { name: 'Missing' })))
+      .rejects.toThrow('Asset not found');
+    await firstValueFrom(source.updateAssignedPersonName('emp-1', 'Ahmed Updated'));
+
+    expect(sessionEvents()).toHaveLength(before);
   });
 
   it('updates assigned employee display names by stable person ID only', async () => {
@@ -59,3 +112,20 @@ describe('MockAssetDataSource', () => {
     ]);
   });
 });
+
+const validAssetInput: Omit<Asset, 'id' | 'createdAt' | 'updatedAt'> = {
+  assetTag: 'AST-NEW',
+  name: 'New test laptop',
+  category: 'Laptop',
+  manufacturer: 'Test',
+  serialNumber: 'SN-NEW',
+  status: 'available',
+  condition: 'new',
+  criticality: 'high',
+  locationId: 'loc-cairo',
+  purchaseDate: '2026-01-01',
+};
+
+function sessionEvents() {
+  return TestBed.inject(ActivityLogService).events().filter((event) => !event.isSample);
+}
