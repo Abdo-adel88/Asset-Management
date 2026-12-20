@@ -36,6 +36,7 @@ describe('MockAssetDataSource', () => {
     const before = sessionEvents().length;
 
     const updated = await firstValueFrom(source.updateAsset('asset-1', {
+      assetTag: 'AST-1001-UPDATED',
       name: 'Updated laptop',
       criticality: 'medium',
     }));

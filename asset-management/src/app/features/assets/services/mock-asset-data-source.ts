@@ -328,7 +328,7 @@ export class MockAssetDataSource implements AssetDataSource {
   }
 
   private changedFields(before: Asset, after: Asset): string[] {
-    const excludedFields = new Set(['id', 'createdAt', 'updatedAt']);
+    const excludedFields = new Set(['id', 'assetTag', 'createdAt', 'updatedAt']);
     const previous = before as unknown as Record<string, unknown>;
     const current = after as unknown as Record<string, unknown>;
 

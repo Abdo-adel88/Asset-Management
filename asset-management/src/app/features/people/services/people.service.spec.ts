@@ -197,6 +197,7 @@ describe('PeopleService', () => {
     const before = sessionEvents().length;
 
     const updated = await firstValueFrom(service.updatePerson('emp-1', {
+      employeeId: 'EMP-001-UPDATED',
       name: 'Ahmed Updated',
       department: 'Operations',
     }));

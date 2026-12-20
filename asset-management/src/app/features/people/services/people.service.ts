@@ -187,7 +187,7 @@ export class PeopleService {
   }
 
   private recordPersonUpdate(existing: Person, updated: Person): void {
-    const excludedFields = new Set(['id', 'createdAt', 'updatedAt']);
+    const excludedFields = new Set(['id', 'employeeId', 'createdAt', 'updatedAt']);
     const previous = existing as unknown as Record<string, unknown>;
     const current = updated as unknown as Record<string, unknown>;
     const changedFields = Object.keys(current).filter(
