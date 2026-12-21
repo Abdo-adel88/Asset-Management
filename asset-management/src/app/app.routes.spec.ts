@@ -1,6 +1,16 @@
 import { routes } from './app.routes';
 
 describe('app routes', () => {
+  it('registers the Reports route before the wildcard redirect', () => {
+    const reportsRoute = routes.find(({ path }) => path === 'reports');
+    const reportsIndex = routes.indexOf(reportsRoute!);
+    const wildcardIndex = routes.findIndex(({ path }) => path === '**');
+
+    expect(reportsRoute).toBeDefined();
+    expect(reportsRoute?.loadChildren).toBeDefined();
+    expect(reportsIndex).toBeLessThan(wildcardIndex);
+  });
+
   it('registers the Maintenance route before the wildcard redirect', () => {
     const maintenanceRoute = routes.find(({ path }) => path === 'maintenance');
     const maintenanceIndex = routes.indexOf(maintenanceRoute!);
@@ -27,4 +37,5 @@ describe('app routes', () => {
     expect(locationsRoute?.loadChildren).toBeDefined();
     expect(locationsIndex).toBeLessThan(wildcardIndex);
   });
+
 });

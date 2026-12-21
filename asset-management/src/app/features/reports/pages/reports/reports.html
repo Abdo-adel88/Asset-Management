@@ -1,0 +1,168 @@
+<main class="reports-page">
+  <header class="page-header">
+    <div>
+      <h1>{{ 'reports.title' | transloco }}</h1>
+      <p>{{ 'reports.description' | transloco }}</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="report-state" role="status">
+      <i class="pi pi-spin pi-spinner"></i>
+      <p>{{ 'reports.loading' | transloco }}</p>
+    </div>
+  } @else if (error()) {
+    <div class="report-state state-error" role="alert">
+      <i class="pi pi-exclamation-circle"></i>
+      <h2>{{ 'reports.loadError' | transloco }}</h2>
+      <button type="button" class="secondary-button" (click)="load()">
+        {{ 'reports.retry' | transloco }}
+      </button>
+    </div>
+  } @else if (isEmpty()) {
+    <div class="report-state">
+      <i class="pi pi-chart-bar"></i>
+      <h2>{{ 'reports.empty' | transloco }}</h2>
+    </div>
+  } @else {
+    <section class="summary-grid" [attr.aria-label]="'reports.summary' | transloco">
+      <button type="button" class="summary-card" (click)="clearFilters()">
+        <strong>{{ formatCount(summary().total) }}</strong>
+        <span>{{ 'reports.totalAssets' | transloco }}</span>
+      </button>
+      <button type="button" class="summary-card" (click)="selectBreakdown('status', 'assigned')">
+        <strong>{{ formatCount(summary().assigned) }}</strong>
+        <span>{{ 'reports.assigned' | transloco }}</span>
+      </button>
+      <button type="button" class="summary-card" (click)="selectBreakdown('status', 'available')">
+        <strong>{{ formatCount(summary().available) }}</strong>
+        <span>{{ 'reports.available' | transloco }}</span>
+      </button>
+      <button type="button" class="summary-card" (click)="selectBreakdown('status', 'maintenance')">
+        <strong>{{ formatCount(summary().maintenance) }}</strong>
+        <span>{{ 'reports.maintenance' | transloco }}</span>
+      </button>
+      <div class="summary-card">
+        <strong>{{ formatCount(summary().outOfService) }}</strong>
+        <span>{{ 'reports.outOfService' | transloco }}</span>
+      </div>
+    </section>
+
+    <section class="report-filters" [attr.aria-label]="'reports.filters' | transloco">
+      <input
+        type="search"
+        [value]="search()"
+        [placeholder]="'reports.searchPlaceholder' | transloco"
+        [attr.aria-label]="'reports.searchPlaceholder' | transloco"
+        (input)="setSearch($any($event.target).value)"
+      />
+      <select
+        [value]="status()"
+        [attr.aria-label]="'reports.statusFilter' | transloco"
+        (change)="setStatus($any($event.target).value)"
+      >
+        <option value="">{{ 'reports.allStatuses' | transloco }}</option>
+        @for (item of statuses; track item) {
+          <option [value]="item">{{ distributionLabel('status', item) | transloco }}</option>
+        }
+      </select>
+      <select
+        [value]="category()"
+        [attr.aria-label]="'reports.categoryFilter' | transloco"
+        (change)="setCategory($any($event.target).value)"
+      >
+        <option value="">{{ 'reports.allCategories' | transloco }}</option>
+        @for (item of categoryOptions(); track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+      <select
+        [value]="location()"
+        [attr.aria-label]="'reports.locationFilter' | transloco"
+        (change)="setLocation($any($event.target).value)"
+      >
+        <option value="">{{ 'reports.allLocations' | transloco }}</option>
+        @for (item of locationOptions(); track item.filterValue) {
+          <option [value]="item.filterValue">{{ item.label }}</option>
+        }
+      </select>
+      <button type="button" class="clear-button" (click)="clearFilters()">
+        {{ 'reports.clearFilters' | transloco }}
+      </button>
+    </section>
+
+    @if (hasNoResults()) {
+      <div class="report-state no-results">
+        <i class="pi pi-search"></i>
+        <h2>{{ 'reports.noResults' | transloco }}</h2>
+      </div>
+    } @else {
+      <section class="distribution-grid" [attr.aria-label]="'reports.distributions' | transloco">
+        @for (type of distributionTypes; track type) {
+          <section class="report-panel">
+            <h2>{{ ('reports.breakdown.' + type) | transloco }}</h2>
+            @for (item of distribution($any(type)); track item.filterValue) {
+              @if (type === 'department') {
+                <div class="distribution-row">
+                  <span>{{ item.label }}</span>
+                  <span class="bar"><span [style.width.%]="item.share"></span></span>
+                  <strong>{{ formatCount(item.count) }}</strong>
+                  <small>{{ item.share }}%</small>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  class="distribution-row"
+                  [class.selected]="
+                    (type === 'status' && status() === item.filterValue) ||
+                    (type === 'category' && category() === item.filterValue) ||
+                    (type === 'location' && location() === item.filterValue)
+                  "
+                  (click)="selectBreakdown(type, item.filterValue)"
+                >
+                  <span>{{ distributionLabel(type, item.label) | transloco }}</span>
+                  <span class="bar"><span [style.width.%]="item.share"></span></span>
+                  <strong>{{ formatCount(item.count) }}</strong>
+                  <small>{{ item.share }}%</small>
+                </button>
+              }
+            }
+          </section>
+        }
+      </section>
+
+      <section class="asset-report">
+        <h2>{{ 'reports.assetList' | transloco }}</h2>
+        <div class="table-wrap">
+          <p-table
+            [value]="filteredAssets()"
+            [paginator]="true"
+            [rows]="10"
+            [first]="first()"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            (onPage)="first.set($event.first ?? 0)"
+          >
+            <ng-template #header>
+              <tr>
+                <th scope="col">{{ 'reports.assetTag' | transloco }}</th>
+                <th scope="col">{{ 'reports.assetName' | transloco }}</th>
+                <th scope="col">{{ 'reports.category' | transloco }}</th>
+                <th scope="col">{{ 'reports.location' | transloco }}</th>
+                <th scope="col">{{ 'reports.statusHeader' | transloco }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-asset>
+              <tr>
+                <td>{{ asset.assetTag }}</td>
+                <td><a [routerLink]="assetLink(asset)">{{ asset.name }}</a></td>
+                <td>{{ asset.category }}</td>
+                <td>{{ distributionLabel('location', locationOptions().find((item) => item.filterValue === asset.locationId)?.label ?? asset.locationId) }}</td>
+                <td>{{ distributionLabel('status', asset.status) | transloco }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </section>
+    }
+  }
+</main>

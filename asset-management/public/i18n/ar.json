@@ -130,6 +130,50 @@
             "deleted": "حُذف"
         }
     },
+    "reports": {
+        "title": "التقارير",
+        "description": "استعرض مخزون الأصول حسب الحالة والفئة والموقع والقسم.",
+        "loading": "جارٍ تحميل التقارير...",
+        "loadError": "تعذر تحميل تقارير المخزون.",
+        "retry": "إعادة المحاولة",
+        "empty": "لا توجد أصول لعرض تقاريرها.",
+        "summary": "ملخص المخزون",
+        "totalAssets": "إجمالي الأصول",
+        "assigned": "مُسندة",
+        "available": "متاحة",
+        "maintenance": "قيد الصيانة",
+        "outOfService": "خارج الخدمة",
+        "filters": "عوامل تصفية التقرير",
+        "searchPlaceholder": "ابحث بالاسم أو الرمز أو الرقم التسلسلي أو الموظف",
+        "statusFilter": "تصفية حسب الحالة",
+        "categoryFilter": "تصفية حسب الفئة",
+        "locationFilter": "تصفية حسب الموقع",
+        "allStatuses": "كل الحالات",
+        "allCategories": "كل الفئات",
+        "allLocations": "كل المواقع",
+        "clearFilters": "مسح عوامل التصفية",
+        "noResults": "لا توجد أصول تطابق عوامل التصفية.",
+        "distributions": "توزيع الأصول",
+        "assetList": "الأصول في هذا التقرير",
+        "assetTag": "رمز الأصل",
+        "assetName": "اسم الأصل",
+        "category": "الفئة",
+        "location": "الموقع",
+        "statusHeader": "الحالة",
+        "status": {
+            "available": "متاحة",
+            "assigned": "مُسندة",
+            "maintenance": "قيد الصيانة",
+            "lost": "مفقودة",
+            "retired": "مستبعدة"
+        },
+        "breakdown": {
+            "status": "حسب الحالة",
+            "category": "حسب الفئة",
+            "location": "حسب الموقع",
+            "department": "حسب القسم"
+        }
+    },
     "shell": {
         "brand": "وايت ماتر",
         "product": "إدارة الأصول",

@@ -130,6 +130,50 @@
             "deleted": "Deleted"
         }
     },
+    "reports": {
+        "title": "Reports",
+        "description": "Review your asset inventory by status, category, location, and department.",
+        "loading": "Loading reports...",
+        "loadError": "Unable to load inventory reports.",
+        "retry": "Retry",
+        "empty": "No assets available for reporting.",
+        "summary": "Inventory summary",
+        "totalAssets": "Total assets",
+        "assigned": "Assigned",
+        "available": "Available",
+        "maintenance": "Under maintenance",
+        "outOfService": "Out of service",
+        "filters": "Report filters",
+        "searchPlaceholder": "Search name, tag, serial, or employee",
+        "statusFilter": "Filter by status",
+        "categoryFilter": "Filter by category",
+        "locationFilter": "Filter by location",
+        "allStatuses": "All statuses",
+        "allCategories": "All categories",
+        "allLocations": "All locations",
+        "clearFilters": "Clear filters",
+        "noResults": "No assets match these filters.",
+        "distributions": "Asset breakdowns",
+        "assetList": "Assets in this report",
+        "assetTag": "Asset tag",
+        "assetName": "Asset name",
+        "category": "Category",
+        "location": "Location",
+        "statusHeader": "Status",
+        "status": {
+            "available": "Available",
+            "assigned": "Assigned",
+            "maintenance": "Under maintenance",
+            "lost": "Lost",
+            "retired": "Retired"
+        },
+        "breakdown": {
+            "status": "By status",
+            "category": "By category",
+            "location": "By location",
+            "department": "By department"
+        }
+    },
     "shell": {
         "brand": "WhiteMatter",
         "product": "Asset Operations",

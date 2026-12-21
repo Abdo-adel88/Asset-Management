@@ -31,6 +31,8 @@ describe('App breadcrumb', () => {
     expect(app.breadcrumbKey).toBe('shell.maintenance');
     router.url = '/activity';
     expect(app.breadcrumbKey).toBe('shell.activity');
+    router.url = '/reports';
+    expect(app.breadcrumbKey).toBe('shell.reports');
     router.url = '/assets';
     expect(app.breadcrumbKey).toBe('shell.assets');
   });

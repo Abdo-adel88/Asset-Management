@@ -34,5 +34,10 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/activity/activity.routes').then((module) => module.ACTIVITY_ROUTES),
   },
+  {
+    path: 'reports',
+    loadChildren: () =>
+      import('./features/reports/reports.routes').then((module) => module.REPORTS_ROUTES),
+  },
   { path: '**', redirectTo: 'assets' },
 ];

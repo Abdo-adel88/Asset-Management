@@ -72,9 +72,14 @@ import { LocaleService } from './core/locale.service';
           >
             <i class="pi pi-history"></i><span>{{ 'shell.activity' | transloco }}</span>
           </a>
-          <a href="#"
-            ><i class="pi pi-file"></i><span>{{ 'shell.reports' | transloco }}</span></a
+          <a
+            routerLink="/reports"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: false }"
+            (click)="closeMobileNav()"
           >
+            <i class="pi pi-file"></i><span>{{ 'shell.reports' | transloco }}</span>
+          </a>
         </nav>
         <div class="sidebar-user">
           <span class="avatar">NS</span>
@@ -166,6 +171,7 @@ export class App {
     if (this.router.url.startsWith('/locations')) return 'shell.locations';
     if (this.router.url.startsWith('/maintenance')) return 'shell.maintenance';
     if (this.router.url.startsWith('/activity')) return 'shell.activity';
+    if (this.router.url.startsWith('/reports')) return 'shell.reports';
     return 'shell.assets';
   }
 
